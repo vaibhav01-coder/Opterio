@@ -23,6 +23,11 @@ class Difficulty(str, enum.Enum):
     advanced = "advanced"
 
 
+class ModuleType(str, enum.Enum):
+    training = "training"
+    simulation = "simulation"
+
+
 class ContentBlockType(str, enum.Enum):
     text = "text"
     video = "video"
@@ -54,6 +59,7 @@ class Module(Base):
     title = Column(String, nullable=False)
     description = Column(Text, nullable=True)
     difficulty = Column(Enum(Difficulty), nullable=False)
+    module_type = Column(Enum(ModuleType), nullable=False, default=ModuleType.training, server_default="training")
     order_index = Column(Integer, nullable=False, default=0)
     is_published = Column(Boolean, default=False)
     is_active = Column(Boolean, default=True)

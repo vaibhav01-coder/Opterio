@@ -32,6 +32,7 @@ class ModuleCreate(BaseModel):
     description: str | None = None
     course_id: int | None = None
     difficulty: str = "beginner"
+    module_type: str = "training"
     order_index: int = 0
     is_published: bool = False
     is_active: bool = True
@@ -43,6 +44,7 @@ class ModuleUpdate(BaseModel):
     description: str | None = None
     course_id: int | None = None
     difficulty: str | None = None
+    module_type: str | None = None
     order_index: int | None = None
     is_published: bool | None = None
     is_active: bool | None = None
@@ -57,6 +59,7 @@ class ModuleResponse(BaseModel):
     title: str
     description: str | None = None
     difficulty: str
+    module_type: str = "training"
     order_index: int
     is_published: bool
     is_active: bool

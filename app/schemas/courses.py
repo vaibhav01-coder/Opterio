@@ -55,6 +55,7 @@ class ModuleSummary(BaseModel):
     title: str
     description: str | None = None
     difficulty: str
+    module_type: str = "training"
     order_index: int
     is_published: bool
     is_active: bool
