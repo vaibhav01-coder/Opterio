@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import apiClient from '../../api/client'
 import { parseApiError } from '../../utils/parseApiError'
+import DOMPurify from 'dompurify'
 import Skeleton from '../../components/Skeleton'
 import EmptyState from '../../components/EmptyState'
 import ErrorState from '../../components/ErrorState'
@@ -421,6 +422,112 @@ function LessonSidebar({
   )
 }
 
+// ─── ContentBlockRenderer Component ───────────────────────────────────────────
+function ContentBlockRenderer({ block, lesson, userId, onQuizComplete }) {
+  const blockType = (block.block_type || 'text').toLowerCase()
+  const rawContent = block.content || block.body || ''
+
+  switch (blockType) {
+    case 'text': {
+      const sanitized = DOMPurify.sanitize(rawContent)
+      return (
+        <div
+          className="p-4 bg-black/[0.02] rounded-xl border border-black/5 leading-relaxed text-ink/90 text-sm space-y-2 prose prose-sm max-w-none"
+          dangerouslySetInnerHTML={{ __html: sanitized }}
+        />
+      )
+    }
+
+    case 'video': {
+      const isYoutube = rawContent.includes('youtube.com') || rawContent.includes('youtu.be')
+      const isVimeo = rawContent.includes('vimeo.com')
+
+      if (isYoutube || isVimeo) {
+        let embedUrl = rawContent
+        if (rawContent.includes('watch?v=')) {
+          embedUrl = rawContent.replace('watch?v=', 'embed/')
+        }
+        return (
+          <div className="rounded-xl overflow-hidden border border-black/10 shadow-sm aspect-video bg-black">
+            <iframe
+              src={embedUrl}
+              title={block.title || 'Lesson Video'}
+              className="w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        )
+      }
+
+      if (rawContent.startsWith('http') || rawContent.endsWith('.mp4') || rawContent.endsWith('.webm')) {
+        return (
+          <div className="rounded-xl overflow-hidden border border-black/10 bg-black">
+            <video src={rawContent} controls className="w-full h-auto max-h-[450px]" />
+          </div>
+        )
+      }
+
+      // Styled placeholder video card for sample/descriptive text
+      return (
+        <div className="p-6 bg-slate-900 text-white rounded-xl border border-slate-800 space-y-3 shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-coral/20 flex items-center justify-center text-coral">
+              <PlayCircle className="w-6 h-6" />
+            </div>
+            <div>
+              <h5 className="font-bold text-sm">Interactive Video Resource</h5>
+              <p className="text-xs text-slate-400 mt-0.5">{rawContent || 'Watch the video material for this lesson.'}</p>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    case 'image': {
+      return (
+        <figure className="space-y-2">
+          <div className="rounded-xl overflow-hidden border border-black/10 bg-black/[0.02]">
+            <img
+              src={rawContent}
+              alt={block.title || 'Lesson illustration'}
+              className="w-full h-auto max-h-[500px] object-cover"
+              onError={(e) => {
+                e.target.style.display = 'none'
+              }}
+            />
+          </div>
+          {block.caption && (
+            <figcaption className="text-xs text-center text-ink/60 italic">
+              {block.caption}
+            </figcaption>
+          )}
+        </figure>
+      )
+    }
+
+    case 'quiz': {
+      return (
+        <QuizPanel
+          lesson={lesson}
+          userId={userId}
+          onQuizComplete={onQuizComplete}
+        />
+      )
+    }
+
+    default: {
+      const sanitized = DOMPurify.sanitize(rawContent)
+      return (
+        <div
+          className="p-4 bg-black/[0.02] rounded-xl border border-black/5 leading-relaxed text-ink/90 text-sm"
+          dangerouslySetInnerHTML={{ __html: sanitized }}
+        />
+      )
+    }
+  }
+}
+
 // ─── LessonContentViewer Component ───────────────────────────────────────────
 function LessonContentViewer({
   activeLesson,
@@ -442,6 +549,14 @@ function LessonContentViewer({
     )
   }
 
+  const contentBlocks = activeLesson.content_blocks || []
+  const sortedBlocks = [...contentBlocks].sort(
+    (a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)
+  )
+
+  const hasQuizBlock = sortedBlocks.some((b) => (b.block_type || '').toLowerCase() === 'quiz')
+  const hasQuestions = (activeLesson.questions || []).length > 0
+
   return (
     <div className="lg:col-span-2">
       <div className="bg-white border border-black/10 rounded-2xl p-6 shadow-sm space-y-6">
@@ -460,19 +575,20 @@ function LessonContentViewer({
           )}
         </div>
 
-        {/* Lesson content blocks */}
-        <div className="prose prose-sm max-w-none text-ink/80 space-y-4">
-          {activeLesson.content_blocks && activeLesson.content_blocks.length > 0 ? (
-            activeLesson.content_blocks.map((block, bIdx) => (
-              <div
-                key={bIdx}
-                className="p-4 bg-black/[0.02] rounded-xl border border-black/5"
-              >
-                <p>{block.body || block.content}</p>
-              </div>
+        {/* Lesson content blocks - rendered in continuous scroll */}
+        <div className="space-y-4">
+          {sortedBlocks.length > 0 ? (
+            sortedBlocks.map((block, bIdx) => (
+              <ContentBlockRenderer
+                key={block.id || bIdx}
+                block={block}
+                lesson={activeLesson}
+                userId={userId}
+                onQuizComplete={handleQuizComplete}
+              />
             ))
           ) : (
-            <div className="p-4 bg-black/[0.02] rounded-xl border border-black/5 leading-relaxed space-y-3">
+            <div className="p-4 bg-black/[0.02] rounded-xl border border-black/5 leading-relaxed space-y-3 text-sm text-ink/90">
               <p>
                 Phishing attacks trick individuals into revealing sensitive information such
                 as usernames, passwords, or financial credentials.
@@ -486,12 +602,14 @@ function LessonContentViewer({
           )}
         </div>
 
-        {/* Quiz — rendered when lesson has questions */}
-        <QuizPanel
-          lesson={activeLesson}
-          userId={userId}
-          onQuizComplete={handleQuizComplete}
-        />
+        {/* Quiz — rendered when lesson has questions and no explicit quiz block was in content_blocks */}
+        {hasQuestions && !hasQuizBlock && (
+          <QuizPanel
+            lesson={activeLesson}
+            userId={userId}
+            onQuizComplete={handleQuizComplete}
+          />
+        )}
 
         {/* Mark Complete footer */}
         <div className="pt-4 border-t border-black/10 flex items-center justify-between">
