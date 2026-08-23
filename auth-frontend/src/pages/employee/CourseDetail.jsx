@@ -13,6 +13,7 @@ import {
   ArrowLeft,
   Check,
   Trophy,
+  Lock,
 } from 'lucide-react'
 import apiClient from '../../api/client'
 import { parseApiError } from '../../utils/parseApiError'
@@ -315,14 +316,17 @@ function LessonSidebar({
               className="w-full p-4 text-left flex items-center justify-between bg-black/[0.02] hover:bg-black/[0.04] transition-colors"
             >
               <div className="flex-1 min-w-0">
-                <div className="font-bold text-sm text-ink">
-                  Module {mIdx + 1}: {module.title}
+                <div className="font-bold text-sm text-ink flex items-center justify-between gap-2 pr-2">
+                  <span className="truncate">Module {mIdx + 1}: {module.title}</span>
+                  <span className="text-[11px] font-bold text-coral shrink-0">
+                    {Math.round(modPct)}%
+                  </span>
                 </div>
                 <div className="text-[11px] text-ink/60 mt-0.5 font-medium">
                   {completedCount}/{lessons.length} lessons complete
                 </div>
                 {/* Module progress bar */}
-                <div className="h-1 w-full bg-black/10 rounded-full overflow-hidden mt-1.5">
+                <div className="h-1.5 w-full bg-black/10 rounded-full overflow-hidden mt-2">
                   <motion.div
                     className="h-full bg-coral rounded-full"
                     initial={{ width: 0 }}
@@ -350,41 +354,60 @@ function LessonSidebar({
                   {lessons.length === 0 && (
                     <p className="px-4 py-3 text-[11px] text-ink/40">No lessons yet.</p>
                   )}
-                  {lessons.map((lesson) => {
+                  {lessons.map((lesson, lIdx) => {
                     const isSelected = activeLesson?.id === lesson.id
                     const isDone = completedLessonIds.has(lesson.id)
-                    const hasQuiz = (lesson.questions || []).length > 0
+                    const hasQuiz = (lesson.questions || []).length > 0 || lesson.lesson_type === 'quiz'
+
+                    // Frontend sequential locking rule:
+                    // Lesson lIdx is locked if it's not the first lesson and the previous lesson is not completed.
+                    const isFirstLesson = lIdx === 0
+                    const prevLessonDone = lIdx > 0 ? completedLessonIds.has(lessons[lIdx - 1].id) : true
+                    const isLocked = !isFirstLesson && !prevLessonDone
+
+                    let rowStyle = 'hover:bg-black/[0.02] text-ink/80'
+                    if (isLocked) {
+                      rowStyle = 'bg-black/[0.03] text-ink/40 cursor-not-allowed opacity-60'
+                    } else if (isSelected) {
+                      rowStyle = 'bg-coral/10 text-ink font-bold border-l-4 border-coral shadow-sm'
+                    }
 
                     return (
                       <button
                         key={lesson.id}
                         type="button"
-                        onClick={() => setActiveLesson(lesson)}
-                        className={`w-full p-3.5 text-left flex items-center justify-between text-xs transition-colors ${
-                          isSelected
-                            ? 'bg-coral/10 text-ink font-bold border-l-4 border-coral'
-                            : 'hover:bg-black/[0.02] text-ink/80'
-                        }`}
+                        disabled={isLocked}
+                        onClick={() => !isLocked && setActiveLesson(lesson)}
+                        className={`w-full p-3.5 text-left flex items-center justify-between text-xs transition-colors ${rowStyle}`}
                       >
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {/* Lesson Type Icon */}
                           {lesson.lesson_type === 'video' ? (
-                            <PlayCircle className="w-4 h-4 text-coral shrink-0" />
+                            <PlayCircle className={`w-4 h-4 shrink-0 ${isLocked ? 'text-ink/30' : 'text-coral'}`} />
                           ) : hasQuiz ? (
-                            <HelpCircle className="w-4 h-4 text-sage shrink-0" />
+                            <HelpCircle className={`w-4 h-4 shrink-0 ${isLocked ? 'text-ink/30' : 'text-sage'}`} />
                           ) : (
-                            <FileText className="w-4 h-4 text-ink/60 shrink-0" />
+                            <FileText className={`w-4 h-4 shrink-0 ${isLocked ? 'text-ink/30' : 'text-ink/60'}`} />
                           )}
                           <span className="line-clamp-1">{lesson.title}</span>
                         </div>
-                        {isDone && (
-                          <motion.div
-                            initial={{ scale: 0 }}
-                            animate={{ scale: 1 }}
-                            transition={{ type: 'spring' }}
-                          >
-                            <CheckCircle2 className="w-4 h-4 text-sage shrink-0" />
-                          </motion.div>
-                        )}
+
+                        {/* Status Icon: Done, Locked, or Active Dot */}
+                        <div className="shrink-0 ml-2">
+                          {isDone ? (
+                            <motion.div
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              transition={{ type: 'spring' }}
+                            >
+                              <CheckCircle2 className="w-4 h-4 text-sage" />
+                            </motion.div>
+                          ) : isLocked ? (
+                            <Lock className="w-4 h-4 text-ink/30" />
+                          ) : isSelected ? (
+                            <span className="w-2 h-2 rounded-full bg-coral inline-block" />
+                          ) : null}
+                        </div>
                       </button>
                     )
                   })}
