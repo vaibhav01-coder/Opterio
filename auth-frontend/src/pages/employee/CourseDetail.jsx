@@ -40,7 +40,7 @@ function loadQuizResult(userId, lessonId) {
   }
 }
 
-// ─── QuizPanel ────────────────────────────────────────────────────────────────
+// ─── QuizPanel Component ──────────────────────────────────────────────────────
 function QuizPanel({ lesson, userId, onQuizComplete }) {
   const questions = lesson.questions || []
   const totalQ = questions.length
@@ -283,7 +283,227 @@ function QuizPanel({ lesson, userId, onQuizComplete }) {
   )
 }
 
-// ─── Main CourseDetail ────────────────────────────────────────────────────────
+// ─── LessonSidebar Component ──────────────────────────────────────────────────
+function LessonSidebar({
+  modules,
+  openModuleIds,
+  toggleModule,
+  completedLessonIds,
+  moduleProgress,
+  activeLesson,
+  setActiveLesson,
+}) {
+  return (
+    <div className="space-y-3 lg:sticky lg:top-6 lg:self-start lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto pr-1">
+      <h3 className="font-bold text-sm text-ink uppercase tracking-wider px-1">
+        Modules &amp; Lessons
+      </h3>
+      {modules.map((module, mIdx) => {
+        const isOpen = openModuleIds.has(module.id)
+        const lessons = module.lessons || []
+        const completedCount = lessons.filter((l) => completedLessonIds.has(l.id)).length
+        const modPct = moduleProgress[module.id]?.completion_percent || 0
+
+        return (
+          <div
+            key={module.id}
+            className="bg-white border border-black/10 rounded-2xl overflow-hidden shadow-sm"
+          >
+            <button
+              type="button"
+              onClick={() => toggleModule(module.id)}
+              className="w-full p-4 text-left flex items-center justify-between bg-black/[0.02] hover:bg-black/[0.04] transition-colors"
+            >
+              <div className="flex-1 min-w-0">
+                <div className="font-bold text-sm text-ink">
+                  Module {mIdx + 1}: {module.title}
+                </div>
+                <div className="text-[11px] text-ink/60 mt-0.5 font-medium">
+                  {completedCount}/{lessons.length} lessons complete
+                </div>
+                {/* Module progress bar */}
+                <div className="h-1 w-full bg-black/10 rounded-full overflow-hidden mt-1.5">
+                  <motion.div
+                    className="h-full bg-coral rounded-full"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${modPct}%` }}
+                    transition={{ duration: 0.4 }}
+                  />
+                </div>
+              </div>
+              <div className="ml-3 shrink-0">
+                {isOpen
+                  ? <ChevronDown className="w-4 h-4 text-ink/60" />
+                  : <ChevronRight className="w-4 h-4 text-ink/60" />}
+              </div>
+            </button>
+
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="divide-y divide-black/5"
+                >
+                  {lessons.length === 0 && (
+                    <p className="px-4 py-3 text-[11px] text-ink/40">No lessons yet.</p>
+                  )}
+                  {lessons.map((lesson) => {
+                    const isSelected = activeLesson?.id === lesson.id
+                    const isDone = completedLessonIds.has(lesson.id)
+                    const hasQuiz = (lesson.questions || []).length > 0
+
+                    return (
+                      <button
+                        key={lesson.id}
+                        type="button"
+                        onClick={() => setActiveLesson(lesson)}
+                        className={`w-full p-3.5 text-left flex items-center justify-between text-xs transition-colors ${
+                          isSelected
+                            ? 'bg-coral/10 text-ink font-bold border-l-4 border-coral'
+                            : 'hover:bg-black/[0.02] text-ink/80'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          {lesson.lesson_type === 'video' ? (
+                            <PlayCircle className="w-4 h-4 text-coral shrink-0" />
+                          ) : hasQuiz ? (
+                            <HelpCircle className="w-4 h-4 text-sage shrink-0" />
+                          ) : (
+                            <FileText className="w-4 h-4 text-ink/60 shrink-0" />
+                          )}
+                          <span className="line-clamp-1">{lesson.title}</span>
+                        </div>
+                        {isDone && (
+                          <motion.div
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            transition={{ type: 'spring' }}
+                          >
+                            <CheckCircle2 className="w-4 h-4 text-sage shrink-0" />
+                          </motion.div>
+                        )}
+                      </button>
+                    )
+                  })}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+// ─── LessonContentViewer Component ───────────────────────────────────────────
+function LessonContentViewer({
+  activeLesson,
+  completedLessonIds,
+  userId,
+  handleQuizComplete,
+  handleMarkComplete,
+  completing,
+}) {
+  if (!activeLesson) {
+    return (
+      <div className="lg:col-span-2">
+        <EmptyState
+          icon={FileText}
+          title="Select a Lesson"
+          message="Choose a lesson from the left module sidebar to begin training."
+        />
+      </div>
+    )
+  }
+
+  return (
+    <div className="lg:col-span-2">
+      <div className="bg-white border border-black/10 rounded-2xl p-6 shadow-sm space-y-6">
+        {/* Lesson header */}
+        <div className="flex items-center justify-between border-b border-black/10 pb-4">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-coral">
+              Lesson {activeLesson.order_index}
+            </span>
+            <h3 className="font-bold text-xl text-ink mt-0.5">{activeLesson.title}</h3>
+          </div>
+          {completedLessonIds.has(activeLesson.id) && (
+            <span className="flex items-center gap-1 text-xs font-bold text-sage bg-sage/10 px-3 py-1 rounded-full border border-sage/30">
+              <CheckCircle2 className="w-4 h-4" /> Complete
+            </span>
+          )}
+        </div>
+
+        {/* Lesson content blocks */}
+        <div className="prose prose-sm max-w-none text-ink/80 space-y-4">
+          {activeLesson.content_blocks && activeLesson.content_blocks.length > 0 ? (
+            activeLesson.content_blocks.map((block, bIdx) => (
+              <div
+                key={bIdx}
+                className="p-4 bg-black/[0.02] rounded-xl border border-black/5"
+              >
+                <p>{block.body || block.content}</p>
+              </div>
+            ))
+          ) : (
+            <div className="p-4 bg-black/[0.02] rounded-xl border border-black/5 leading-relaxed space-y-3">
+              <p>
+                Phishing attacks trick individuals into revealing sensitive information such
+                as usernames, passwords, or financial credentials.
+              </p>
+              <p>
+                Always inspect email header addresses, verify domain URLs before entering
+                login details, and report suspicious messages immediately using the Opterio
+                report button.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Quiz — rendered when lesson has questions */}
+        <QuizPanel
+          lesson={activeLesson}
+          userId={userId}
+          onQuizComplete={handleQuizComplete}
+        />
+
+        {/* Mark Complete footer */}
+        <div className="pt-4 border-t border-black/10 flex items-center justify-between">
+          <div className="flex items-center gap-1.5 text-xs text-ink/60">
+            <Clock className="w-4 h-4 text-coral" />
+            Auto-syncing time spent every 30s
+          </div>
+
+          <button
+            type="button"
+            onClick={handleMarkComplete}
+            disabled={completing || completedLessonIds.has(activeLesson.id)}
+            className={`px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+              completedLessonIds.has(activeLesson.id)
+                ? 'bg-sage/20 text-sage cursor-default border border-sage/30'
+                : 'btn-primary'
+            }`}
+          >
+            {completedLessonIds.has(activeLesson.id) ? (
+              <>
+                <Check className="w-4 h-4" /> Lesson Completed
+              </>
+            ) : completing ? (
+              'Saving…'
+            ) : (
+              'Mark Complete'
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ─── Main CourseDetail Component ──────────────────────────────────────────────
 export default function CourseDetail() {
   const { id } = useParams()
   const [course, setCourse] = useState(null)
@@ -550,200 +770,26 @@ export default function CourseDetail() {
         </div>
       </div>
 
-      {/* Main layout */}
+      {/* Main two-panel layout shell */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Sidebar */}
-        <div className="space-y-3">
-          <h3 className="font-bold text-sm text-ink uppercase tracking-wider px-1">
-            Modules &amp; Lessons
-          </h3>
-          {modules.map((module, mIdx) => {
-            const isOpen = openModuleIds.has(module.id)
-            const lessons = module.lessons || []
-            const completedCount = lessons.filter((l) => completedLessonIds.has(l.id)).length
-            const modPct = moduleProgress[module.id]?.completion_percent || 0
+        <LessonSidebar
+          modules={modules}
+          openModuleIds={openModuleIds}
+          toggleModule={toggleModule}
+          completedLessonIds={completedLessonIds}
+          moduleProgress={moduleProgress}
+          activeLesson={activeLesson}
+          setActiveLesson={setActiveLesson}
+        />
 
-            return (
-              <div
-                key={module.id}
-                className="bg-white border border-black/10 rounded-2xl overflow-hidden shadow-sm"
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleModule(module.id)}
-                  className="w-full p-4 text-left flex items-center justify-between bg-black/[0.02] hover:bg-black/[0.04] transition-colors"
-                >
-                  <div className="flex-1 min-w-0">
-                    <div className="font-bold text-sm text-ink">
-                      Module {mIdx + 1}: {module.title}
-                    </div>
-                    <div className="text-[11px] text-ink/60 mt-0.5 font-medium">
-                      {completedCount}/{lessons.length} lessons complete
-                    </div>
-                    {/* Module progress bar */}
-                    <div className="h-1 w-full bg-black/10 rounded-full overflow-hidden mt-1.5">
-                      <motion.div
-                        className="h-full bg-coral rounded-full"
-                        initial={{ width: 0 }}
-                        animate={{ width: `${modPct}%` }}
-                        transition={{ duration: 0.4 }}
-                      />
-                    </div>
-                  </div>
-                  <div className="ml-3 shrink-0">
-                    {isOpen
-                      ? <ChevronDown className="w-4 h-4 text-ink/60" />
-                      : <ChevronRight className="w-4 h-4 text-ink/60" />}
-                  </div>
-                </button>
-
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="divide-y divide-black/5"
-                    >
-                      {lessons.length === 0 && (
-                        <p className="px-4 py-3 text-[11px] text-ink/40">No lessons yet.</p>
-                      )}
-                      {lessons.map((lesson) => {
-                        const isSelected = activeLesson?.id === lesson.id
-                        const isDone = completedLessonIds.has(lesson.id)
-                        const hasQuiz = (lesson.questions || []).length > 0
-
-                        return (
-                          <button
-                            key={lesson.id}
-                            type="button"
-                            onClick={() => setActiveLesson(lesson)}
-                            className={`w-full p-3.5 text-left flex items-center justify-between text-xs transition-colors ${
-                              isSelected
-                                ? 'bg-coral/10 text-ink font-bold border-l-4 border-coral'
-                                : 'hover:bg-black/[0.02] text-ink/80'
-                            }`}
-                          >
-                            <div className="flex items-center gap-2">
-                              {lesson.lesson_type === 'video' ? (
-                                <PlayCircle className="w-4 h-4 text-coral shrink-0" />
-                              ) : hasQuiz ? (
-                                <HelpCircle className="w-4 h-4 text-sage shrink-0" />
-                              ) : (
-                                <FileText className="w-4 h-4 text-ink/60 shrink-0" />
-                              )}
-                              <span className="line-clamp-1">{lesson.title}</span>
-                            </div>
-                            {isDone && (
-                              <motion.div
-                                initial={{ scale: 0 }}
-                                animate={{ scale: 1 }}
-                                transition={{ type: 'spring' }}
-                              >
-                                <CheckCircle2 className="w-4 h-4 text-sage shrink-0" />
-                              </motion.div>
-                            )}
-                          </button>
-                        )
-                      })}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            )
-          })}
-        </div>
-
-        {/* Lesson / Quiz Panel */}
-        <div className="lg:col-span-2">
-          {activeLesson ? (
-            <div className="bg-white border border-black/10 rounded-2xl p-6 shadow-sm space-y-6">
-              {/* Lesson header */}
-              <div className="flex items-center justify-between border-b border-black/10 pb-4">
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-coral">
-                    Lesson {activeLesson.order_index}
-                  </span>
-                  <h3 className="font-bold text-xl text-ink mt-0.5">{activeLesson.title}</h3>
-                </div>
-                {completedLessonIds.has(activeLesson.id) && (
-                  <span className="flex items-center gap-1 text-xs font-bold text-sage bg-sage/10 px-3 py-1 rounded-full border border-sage/30">
-                    <CheckCircle2 className="w-4 h-4" /> Complete
-                  </span>
-                )}
-              </div>
-
-              {/* Lesson content blocks */}
-              <div className="prose prose-sm max-w-none text-ink/80 space-y-4">
-                {activeLesson.content_blocks && activeLesson.content_blocks.length > 0 ? (
-                  activeLesson.content_blocks.map((block, bIdx) => (
-                    <div
-                      key={bIdx}
-                      className="p-4 bg-black/[0.02] rounded-xl border border-black/5"
-                    >
-                      <p>{block.body || block.content}</p>
-                    </div>
-                  ))
-                ) : (
-                  <div className="p-4 bg-black/[0.02] rounded-xl border border-black/5 leading-relaxed space-y-3">
-                    <p>
-                      Phishing attacks trick individuals into revealing sensitive information such
-                      as usernames, passwords, or financial credentials.
-                    </p>
-                    <p>
-                      Always inspect email header addresses, verify domain URLs before entering
-                      login details, and report suspicious messages immediately using the Opterio
-                      report button.
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {/* Quiz — rendered when lesson has questions */}
-              <QuizPanel
-                lesson={activeLesson}
-                userId={userId}
-                onQuizComplete={handleQuizComplete}
-              />
-
-              {/* Mark Complete footer */}
-              <div className="pt-4 border-t border-black/10 flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-xs text-ink/60">
-                  <Clock className="w-4 h-4 text-coral" />
-                  Auto-syncing time spent every 30s
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleMarkComplete}
-                  disabled={completing || completedLessonIds.has(activeLesson.id)}
-                  className={`px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
-                    completedLessonIds.has(activeLesson.id)
-                      ? 'bg-sage/20 text-sage cursor-default border border-sage/30'
-                      : 'btn-primary'
-                  }`}
-                >
-                  {completedLessonIds.has(activeLesson.id) ? (
-                    <>
-                      <Check className="w-4 h-4" /> Lesson Completed
-                    </>
-                  ) : completing ? (
-                    'Saving…'
-                  ) : (
-                    'Mark Complete'
-                  )}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <EmptyState
-              icon={FileText}
-              title="Select a Lesson"
-              message="Choose a lesson from the left module sidebar to begin training."
-            />
-          )}
-        </div>
+        <LessonContentViewer
+          activeLesson={activeLesson}
+          completedLessonIds={completedLessonIds}
+          userId={userId}
+          handleQuizComplete={handleQuizComplete}
+          handleMarkComplete={handleMarkComplete}
+          completing={completing}
+        />
       </div>
     </div>
   )
