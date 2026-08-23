@@ -7,6 +7,46 @@ import Skeleton from '../../components/Skeleton'
 import EmptyState from '../../components/EmptyState'
 import ErrorState from '../../components/ErrorState'
 
+// ─── SVG Progress Ring Component ──────────────────────────────────────────────
+function ProgressRing({ percent, size = 52, strokeWidth = 5 }) {
+  const radius = (size - strokeWidth) / 2
+  const circumference = 2 * Math.PI * radius
+  const strokeDashoffset = circumference - (percent / 100) * circumference
+
+  return (
+    <div className="relative inline-flex items-center justify-center shrink-0">
+      <svg width={size} height={size} className="transform -rotate-90">
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          className="text-black/10"
+          fill="transparent"
+        />
+        <motion.circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          className={percent >= 100 ? 'text-sage' : 'text-coral'}
+          fill="transparent"
+          strokeDasharray={circumference}
+          initial={{ strokeDashoffset: circumference }}
+          animate={{ strokeDashoffset }}
+          transition={{ duration: 0.8, ease: 'easeOut' }}
+          strokeLinecap="round"
+        />
+      </svg>
+      <span className="absolute text-[11px] font-black text-ink">
+        {Math.round(percent)}%
+      </span>
+    </div>
+  )
+}
+
 export default function Courses() {
   const [courses, setCourses] = useState([])
   const [progressMap, setProgressMap] = useState({})
@@ -111,11 +151,14 @@ export default function Courses() {
                   <span className="px-2.5 py-1 bg-peach/40 text-ink text-[11px] font-bold rounded-full border border-coral/30">
                     Course {index + 1}
                   </span>
-                  {isComplete && (
-                    <span className="flex items-center gap-1 text-xs font-bold text-sage">
-                      <CheckCircle2 className="w-4 h-4" /> Completed
-                    </span>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {isComplete && (
+                      <span className="flex items-center gap-1 text-xs font-bold text-sage">
+                        <CheckCircle2 className="w-4 h-4" /> Completed
+                      </span>
+                    )}
+                    <ProgressRing percent={completionPct} size={46} strokeWidth={4} />
+                  </div>
                 </div>
 
                 <h3 className="font-bold text-lg text-ink mb-2">{course.title}</h3>
@@ -130,10 +173,10 @@ export default function Courses() {
                   <span className="font-bold text-ink">{completionPct}%</span>
                 </div>
 
-                {/* Progress bar fill animated on mount (~600ms) */}
-                <div className="w-full h-2.5 bg-black/5 rounded-full overflow-hidden">
+                {/* Animated linear progress bar */}
+                <div className="w-full h-2 bg-black/5 rounded-full overflow-hidden">
                   <motion.div
-                    className="h-full bg-coral rounded-full"
+                    className={`h-full rounded-full ${isComplete ? 'bg-sage' : 'bg-coral'}`}
                     initial={{ width: 0 }}
                     animate={{ width: `${completionPct}%` }}
                     transition={{ duration: 0.6, ease: 'easeOut' }}

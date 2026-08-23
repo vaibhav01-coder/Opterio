@@ -769,11 +769,43 @@ export default function CourseDetail() {
       const courseData = courseRes.data?.data
       setCourse(courseData)
 
-      // Open first module by default; select first lesson
+      // Build completedLessonIds from lesson-level progress
+      const completedSet = new Set()
+      if (courseData?.modules) {
+        for (const mod of courseData.modules) {
+          for (const les of mod.lessons || []) {
+            if (les.is_completed) completedSet.add(les.id)
+          }
+        }
+      }
+      setCompletedLessonIds(completedSet)
+
+      // Find first incomplete lesson to set as active start, or fallback to first overall
       if (courseData?.modules?.length > 0) {
-        setOpenModuleIds(new Set([courseData.modules[0].id]))
-        const firstLesson = courseData.modules[0].lessons?.[0]
-        if (firstLesson) setActiveLesson(firstLesson)
+        let startLesson = null
+        let startModuleId = null
+
+        for (const mod of courseData.modules) {
+          for (const les of mod.lessons || []) {
+            if (!completedSet.has(les.id)) {
+              startLesson = les
+              startModuleId = mod.id
+              break
+            }
+          }
+          if (startLesson) break
+        }
+
+        // Fallback to first lesson overall if all are completed or no incomplete lesson found
+        if (!startLesson && courseData.modules[0].lessons?.[0]) {
+          startLesson = courseData.modules[0].lessons[0]
+          startModuleId = courseData.modules[0].id
+        }
+
+        if (startLesson) {
+          setActiveLesson(startLesson)
+          setOpenModuleIds(new Set([startModuleId]))
+        }
       }
 
       // Build module progress map
@@ -788,17 +820,6 @@ export default function CourseDetail() {
         }
       }
       setModuleProgress(progMap)
-
-      // Build completedLessonIds from lesson-level progress
-      const completedSet = new Set()
-      if (courseData?.modules) {
-        for (const mod of courseData.modules) {
-          for (const les of mod.lessons || []) {
-            if (les.is_completed) completedSet.add(les.id)
-          }
-        }
-      }
-      setCompletedLessonIds(completedSet)
       setLoading(false)
     } catch (err) {
       if (err.name === 'CanceledError' || err.code === 'ERR_CANCELED') return
