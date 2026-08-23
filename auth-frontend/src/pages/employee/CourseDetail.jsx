@@ -556,6 +556,15 @@ function LessonContentViewer({
 
   const hasQuizBlock = sortedBlocks.some((b) => (b.block_type || '').toLowerCase() === 'quiz')
   const hasQuestions = (activeLesson.questions || []).length > 0
+  const hasQuiz = hasQuestions || hasQuizBlock
+
+  // Quiz completion status (cached result in localStorage or backend attempt)
+  const isQuizSubmitted = !!loadQuizResult(userId, activeLesson.id)
+  const isAlreadyCompleted = completedLessonIds.has(activeLesson.id)
+
+  // Gating rule: If lesson has a quiz, quiz must be submitted before Mark Complete is allowed
+  const isQuizGateActive = hasQuiz && !isQuizSubmitted && !isAlreadyCompleted
+  const isMarkCompleteDisabled = completing || isAlreadyCompleted || isQuizGateActive
 
   return (
     <div className="lg:col-span-2">
@@ -568,7 +577,7 @@ function LessonContentViewer({
             </span>
             <h3 className="font-bold text-xl text-ink mt-0.5">{activeLesson.title}</h3>
           </div>
-          {completedLessonIds.has(activeLesson.id) && (
+          {isAlreadyCompleted && (
             <span className="flex items-center gap-1 text-xs font-bold text-sage bg-sage/10 px-3 py-1 rounded-full border border-sage/30">
               <CheckCircle2 className="w-4 h-4" /> Complete
             </span>
@@ -612,32 +621,43 @@ function LessonContentViewer({
         )}
 
         {/* Mark Complete footer */}
-        <div className="pt-4 border-t border-black/10 flex items-center justify-between">
+        <div className="pt-4 border-t border-black/10 flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center gap-1.5 text-xs text-ink/60">
             <Clock className="w-4 h-4 text-coral" />
             Auto-syncing time spent every 30s
           </div>
 
-          <button
-            type="button"
-            onClick={handleMarkComplete}
-            disabled={completing || completedLessonIds.has(activeLesson.id)}
-            className={`px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
-              completedLessonIds.has(activeLesson.id)
-                ? 'bg-sage/20 text-sage cursor-default border border-sage/30'
-                : 'btn-primary'
-            }`}
-          >
-            {completedLessonIds.has(activeLesson.id) ? (
-              <>
-                <Check className="w-4 h-4" /> Lesson Completed
-              </>
-            ) : completing ? (
-              'Saving…'
-            ) : (
-              'Mark Complete'
+          <div className="flex items-center gap-3">
+            {isQuizGateActive && (
+              <span className="text-xs text-amber-700 font-bold flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+                <HelpCircle className="w-4 h-4 shrink-0 text-amber-500" />
+                Complete the quiz above to mark this lesson done
+              </span>
             )}
-          </button>
+
+            <button
+              type="button"
+              onClick={handleMarkComplete}
+              disabled={isMarkCompleteDisabled}
+              className={`px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+                isAlreadyCompleted
+                  ? 'bg-sage/20 text-sage cursor-default border border-sage/30'
+                  : isQuizGateActive
+                  ? 'bg-black/10 text-ink/40 cursor-not-allowed border border-black/10'
+                  : 'btn-primary'
+              }`}
+            >
+              {isAlreadyCompleted ? (
+                <>
+                  <Check className="w-4 h-4" /> Lesson Completed
+                </>
+              ) : completing ? (
+                'Saving…'
+              ) : (
+                'Mark Complete'
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </div>
