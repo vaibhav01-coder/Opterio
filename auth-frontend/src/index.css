@@ -1,0 +1,61 @@
+/* Tailwind CSS v4 */
+@import "tailwindcss";
+@config "../tailwind.config.js";
+@import "./theme.css";
+
+@theme {
+  --color-ink: #2A363B;
+  --color-sage: #99B898;
+  --color-peach: #FECEAB;
+  --color-coral: #FF847C;
+  --color-rose: #E84A5F;
+  --color-white: #FFFFFF;
+}
+
+@layer base {
+  body {
+    background-color: #FFFFFF;
+    color: #2A363B;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Custom Utilities */
+.btn-primary {
+  background-color: #2A363B;
+  color: #FFFFFF;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  transition: all 250ms ease-in-out;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -5px rgba(42, 54, 59, 0.3);
+}
+
+.btn-accent {
+  background-color: #FF847C;
+  color: #2A363B;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  transition: all 250ms ease-in-out;
+}
+.btn-accent:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -5px rgba(255, 132, 124, 0.4);
+}
+
+/* Marquee animation */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}

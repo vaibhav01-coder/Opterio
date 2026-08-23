@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+python-dotenv
+argon2-cffi
+python-jose[cryptography]
+passlib[argon2]
+pydantic[email]
+slowapi
+httpx
+authlib
+pyotp
+qrcode[pil]
+sendgrid
+apscheduler
