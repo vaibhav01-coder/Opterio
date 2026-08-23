@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   ChevronDown,
   ChevronRight,
+  ChevronLeft,
   CheckCircle2,
   XCircle,
   PlayCircle,
@@ -536,6 +537,8 @@ function LessonContentViewer({
   handleQuizComplete,
   handleMarkComplete,
   completing,
+  flatLessons = [],
+  onNavigate,
 }) {
   if (!activeLesson) {
     return (
@@ -565,6 +568,16 @@ function LessonContentViewer({
   // Gating rule: If lesson has a quiz, quiz must be submitted before Mark Complete is allowed
   const isQuizGateActive = hasQuiz && !isQuizSubmitted && !isAlreadyCompleted
   const isMarkCompleteDisabled = completing || isAlreadyCompleted || isQuizGateActive
+
+  // Flat sequence navigation calculation
+  const currentIdx = flatLessons.findIndex((l) => l.id === activeLesson.id)
+  const prevLesson = currentIdx > 0 ? flatLessons[currentIdx - 1] : null
+  const nextLesson = currentIdx >= 0 && currentIdx < flatLessons.length - 1 ? flatLessons[currentIdx + 1] : null
+
+  // Gating rule: Next lesson is locked if nextLesson is not complete AND active lesson is not complete
+  const isNextLocked = nextLesson
+    ? !completedLessonIds.has(nextLesson.id) && !completedLessonIds.has(activeLesson.id)
+    : false
 
   return (
     <div className="lg:col-span-2">
@@ -659,6 +672,42 @@ function LessonContentViewer({
             </button>
           </div>
         </div>
+
+        {/* Lesson Navigation Footer: Previous / Next */}
+        <div className="pt-4 border-t border-black/10 flex items-center justify-between gap-4">
+          <button
+            type="button"
+            disabled={!prevLesson}
+            onClick={() => onNavigate?.(prevLesson)}
+            className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+              !prevLesson
+                ? 'bg-black/5 text-ink/30 cursor-not-allowed border border-black/5'
+                : 'bg-black/5 hover:bg-black/10 text-ink border border-black/10'
+            }`}
+          >
+            <ChevronLeft className="w-4 h-4" /> Previous Lesson
+          </button>
+
+          {flatLessons.length > 0 && (
+            <span className="text-[11px] font-bold text-ink/40">
+              Lesson {currentIdx >= 0 ? currentIdx + 1 : 1} of {flatLessons.length}
+            </span>
+          )}
+
+          <button
+            type="button"
+            disabled={!nextLesson || isNextLocked}
+            onClick={() => onNavigate?.(nextLesson)}
+            className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+              !nextLesson || isNextLocked
+                ? 'bg-black/5 text-ink/30 cursor-not-allowed border border-black/5'
+                : 'btn-primary'
+            }`}
+            title={isNextLocked ? 'Complete current lesson to unlock next' : ''}
+          >
+            Next Lesson <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </div>
   )
@@ -683,6 +732,30 @@ export default function CourseDetail() {
   // Get current user id from Zustand auth store
   const user = useAuthStore((state) => state.user)
   const userId = user?.id || user?.sub || 'anon'
+
+  // Flat ordered list of all lessons across all modules
+  const flatLessons = React.useMemo(() => {
+    if (!course?.modules) return []
+    const list = []
+    const sortedModules = [...course.modules].sort(
+      (a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)
+    )
+    for (const mod of sortedModules) {
+      const sortedLessons = [...(mod.lessons || [])].sort(
+        (a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)
+      )
+      for (const les of sortedLessons) {
+        list.push({ ...les, module_id: mod.id })
+      }
+    }
+    return list
+  }, [course])
+
+  const handleNavigate = useCallback((targetLesson) => {
+    if (!targetLesson) return
+    setActiveLesson(targetLesson)
+    setOpenModuleIds((prev) => new Set([...prev, targetLesson.module_id]))
+  }, [])
 
   const fetchCourseDetail = useCallback(async (signal) => {
     setLoading(true)
@@ -950,6 +1023,8 @@ export default function CourseDetail() {
           handleQuizComplete={handleQuizComplete}
           handleMarkComplete={handleMarkComplete}
           completing={completing}
+          flatLessons={flatLessons}
+          onNavigate={handleNavigate}
         />
       </div>
     </div>
