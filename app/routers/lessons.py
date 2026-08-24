@@ -192,3 +192,58 @@ def add_content_block(
         ContentBlockResponse.model_validate(block),
         "Content block added successfully",
     )
+
+
+# ---------------------------------------------------------------------------
+# DELETE /api/lessons/{lesson_id}
+# ---------------------------------------------------------------------------
+
+
+@router.delete("/{lesson_id}", status_code=status.HTTP_200_OK)
+def delete_lesson(
+    lesson_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_org_admin),
+):
+    """Delete a lesson and associated content blocks.
+
+    Requires org_admin or super_admin.
+    """
+    lesson = _get_lesson_or_404(lesson_id, db)
+    module = _get_module_or_404(lesson.module_id, db)
+    _assert_org_access(module, current_user)
+
+    db.delete(lesson)
+    db.commit()
+    return _ok(None, f"Lesson '{lesson.title}' deleted successfully")
+
+
+# ---------------------------------------------------------------------------
+# DELETE /api/lessons/content-blocks/{block_id}
+# ---------------------------------------------------------------------------
+
+
+@router.delete("/content-blocks/{block_id}", status_code=status.HTTP_200_OK)
+def delete_content_block(
+    block_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_org_admin),
+):
+    """Delete a single content block.
+
+    Requires org_admin or super_admin.
+    """
+    block = db.query(ContentBlock).filter(ContentBlock.id == block_id).first()
+    if not block:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Content block not found",
+        )
+    lesson = _get_lesson_or_404(block.lesson_id, db)
+    module = _get_module_or_404(lesson.module_id, db)
+    _assert_org_access(module, current_user)
+
+    db.delete(block)
+    db.commit()
+    return _ok(None, f"Content block {block_id} deleted successfully")
+

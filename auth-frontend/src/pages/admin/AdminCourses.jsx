@@ -11,6 +11,7 @@ import Modal from '../../components/Modal'
 import Skeleton from '../../components/Skeleton'
 import EmptyState from '../../components/EmptyState'
 import ErrorState from '../../components/ErrorState'
+import CreateSimulationModal from '../../components/CreateSimulationModal'
 
 const courseSchema = z.object({
   title: z.string().min(1, 'Course title is required'),
@@ -22,6 +23,7 @@ const moduleSchema = z.object({
   title: z.string().min(1, 'Module title is required'),
   description: z.string().optional(),
   difficulty: z.string().default('beginner'),
+  module_type: z.string().default('training'),
 })
 
 const lessonSchema = z.object({
@@ -41,6 +43,7 @@ export default function AdminCourses({ readOnly = false, targetOrgId = null }) {
 
   // Modal & Delete State
   const [showCreateCourseModal, setShowCreateCourseModal] = useState(false)
+  const [showCreateSimModal, setShowCreateSimModal] = useState(false)
 
   // Confirm Delete Modal State
   const [deleteTarget, setDeleteTarget] = useState(null) // { type: 'course'|'module'|'lesson', id, parentId? }
@@ -144,10 +147,10 @@ export default function AdminCourses({ readOnly = false, targetOrgId = null }) {
         setCourses((prev) => prev.filter((c) => c.id !== deleteTarget.id))
         if (selectedCourse?.id === deleteTarget.id) setSelectedCourse(null)
       } else if (deleteTarget.type === 'module') {
-        await apiClient.delete(`/api/courses/modules/${deleteTarget.id}`)
+        await apiClient.delete(`/api/modules/${deleteTarget.id}`)
         setCourseModules((prev) => prev.filter((m) => m.id !== deleteTarget.id))
       } else if (deleteTarget.type === 'lesson') {
-        await apiClient.delete(`/api/courses/lessons/${deleteTarget.id}`)
+        await apiClient.delete(`/api/lessons/${deleteTarget.id}`)
         setCourseModules((prev) =>
           prev.map((m) =>
             m.id === deleteTarget.parentId
@@ -248,7 +251,18 @@ export default function AdminCourses({ readOnly = false, targetOrgId = null }) {
 
           {/* Module Editor Accordion */}
           <div className="bg-white border border-black/10 rounded-2xl p-6 shadow-sm space-y-4">
-            <h4 className="font-bold text-base text-ink">Modules & Lessons ({courseModules.length})</h4>
+            <div className="flex items-center justify-between">
+              <h4 className="font-bold text-base text-ink">Modules & Lessons ({courseModules.length})</h4>
+              {!readOnly && (
+                <button
+                  type="button"
+                  onClick={() => setShowCreateSimModal(true)}
+                  className="px-3.5 py-2 bg-sage/10 text-sage border border-sage/30 rounded-xl font-bold text-xs flex items-center gap-1.5 hover:bg-sage/20 transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Simulation Module
+                </button>
+              )}
+            </div>
 
             {courseModules.map((mod, mIdx) => {
               const isOpen = openModuleIds.has(mod.id)
@@ -436,6 +450,20 @@ export default function AdminCourses({ readOnly = false, targetOrgId = null }) {
         onCreated={(newCourse) => setCourses((prev) => [...prev, newCourse])}
         orderIndex={courses.length}
       />
+
+      {/* CREATE SIMULATION MODAL */}
+      {selectedCourse && (
+        <CreateSimulationModal
+          isOpen={showCreateSimModal}
+          onClose={() => setShowCreateSimModal(false)}
+          courseId={selectedCourse.id}
+          orderIndex={courseModules.length}
+          onCreated={(newSimModule) => {
+            setCourseModules((prev) => [...prev, newSimModule])
+            setOpenModuleIds((prev) => new Set([...prev, newSimModule.id]))
+          }}
+        />
+      )}
 
       {/* CONFIRM-BEFORE-DELETE MODAL */}
       <Modal

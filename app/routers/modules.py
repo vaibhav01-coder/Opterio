@@ -160,6 +160,7 @@ def create_module(
         title=module_in.title,
         description=module_in.description,
         difficulty=module_in.difficulty,
+        module_type=module_in.module_type,
         order_index=module_in.order_index,
         is_published=module_in.is_published,
         is_active=module_in.is_active,
@@ -197,6 +198,8 @@ def update_module(
         module.course_id = module_in.course_id
     if module_in.difficulty is not None:
         module.difficulty = module_in.difficulty
+    if module_in.module_type is not None:
+        module.module_type = module_in.module_type
     if module_in.order_index is not None:
         module.order_index = module_in.order_index
     if module_in.is_published is not None:
@@ -207,3 +210,27 @@ def update_module(
     db.commit()
     db.refresh(module)
     return _ok(ModuleResponse.model_validate(module), "Module updated successfully")
+
+
+# ---------------------------------------------------------------------------
+# DELETE /api/modules/{module_id}
+# ---------------------------------------------------------------------------
+
+
+@router.delete("/{module_id}", status_code=status.HTTP_200_OK)
+def delete_module(
+    module_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_org_admin),
+):
+    """Delete a module and all associated lessons, content blocks, and quiz questions.
+
+    Requires org_admin or super_admin.
+    """
+    module = _get_module_or_404(module_id, db)
+    _assert_org_access(module, current_user)
+
+    db.delete(module)
+    db.commit()
+    return _ok(None, f"Module '{module.title}' deleted successfully")
+

@@ -67,9 +67,9 @@ class Module(Base):
 
     course = relationship("Course", back_populates="modules")
     organization = relationship("Organization")
-    lessons = relationship("Lesson", back_populates="module")
-    quiz_questions = relationship("QuizQuestion", back_populates="module")
-    user_progress = relationship("UserProgress", back_populates="module")
+    lessons = relationship("Lesson", back_populates="module", cascade="all, delete-orphan")
+    quiz_questions = relationship("QuizQuestion", back_populates="module", cascade="all, delete-orphan")
+    user_progress = relationship("UserProgress", back_populates="module", cascade="all, delete-orphan")
 
 
 class Lesson(Base):
@@ -84,9 +84,9 @@ class Lesson(Base):
     created_at = Column(DateTime, default=utc_now)
 
     module = relationship("Module", back_populates="lessons")
-    content_blocks = relationship("ContentBlock", back_populates="lesson")
-    user_progress = relationship("UserLessonProgress", back_populates="lesson")
-    quiz_questions = relationship("QuizQuestion", back_populates="lesson")
+    content_blocks = relationship("ContentBlock", back_populates="lesson", cascade="all, delete-orphan")
+    user_progress = relationship("UserLessonProgress", back_populates="lesson", cascade="all, delete-orphan")
+    quiz_questions = relationship("QuizQuestion", back_populates="lesson", cascade="all, delete-orphan")
 
 
 class ContentBlock(Base):
@@ -118,8 +118,8 @@ class QuizQuestion(Base):
     module = relationship("Module", back_populates="quiz_questions")
     lesson = relationship("Lesson", back_populates="quiz_questions")
     content_block = relationship("ContentBlock", back_populates="quiz_questions")
-    answers = relationship("QuizAnswer", back_populates="question")
-    quiz_attempts = relationship("UserQuizAttempt", back_populates="question")
+    answers = relationship("QuizAnswer", back_populates="question", cascade="all, delete-orphan")
+    quiz_attempts = relationship("UserQuizAttempt", back_populates="question", cascade="all, delete-orphan")
 
 
 class QuizAnswer(Base):
