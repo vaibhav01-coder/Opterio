@@ -15,6 +15,9 @@ import {
   Check,
   Trophy,
   Lock,
+  Mail,
+  ShieldAlert,
+  AlertTriangle,
 } from 'lucide-react'
 import apiClient from '../../api/client'
 import { parseApiError } from '../../utils/parseApiError'
@@ -44,7 +47,7 @@ function loadQuizResult(userId, lessonId) {
 }
 
 // ─── QuizPanel Component ──────────────────────────────────────────────────────
-function QuizPanel({ lesson, userId, onQuizComplete }) {
+function QuizPanel({ lesson, userId, onQuizComplete, isSimulation = false }) {
   const questions = lesson.questions || []
   const totalQ = questions.length
 
@@ -125,12 +128,28 @@ function QuizPanel({ lesson, userId, onQuizComplete }) {
 
   return (
     <div className="mt-6 pt-6 border-t border-black/10 space-y-6">
-      {/* Quiz header */}
-      <div className="flex items-center justify-between">
-        <h4 className="font-bold text-base text-ink flex items-center gap-2">
-          <HelpCircle className="w-5 h-5 text-coral" />
-          Knowledge Check Quiz
-        </h4>
+      {/* Header */}
+      <div className="flex items-center justify-between border-b border-black/10 pb-3">
+        <div>
+          <h4 className="font-bold text-base text-ink flex items-center gap-2">
+            {isSimulation ? (
+              <>
+                <ShieldAlert className="w-5 h-5 text-coral" />
+                Incident Response Decision Point
+              </>
+            ) : (
+              <>
+                <HelpCircle className="w-5 h-5 text-coral" />
+                Knowledge Check Quiz
+              </>
+            )}
+          </h4>
+          {isSimulation && (
+            <p className="text-xs text-ink/70 mt-1 font-medium">
+              What would you do? Select the safest action to take in response to this scenario.
+            </p>
+          )}
+        </div>
         {!isLocked && totalQ > 0 && (
           <span className="text-[11px] font-bold text-ink/50">
             {answeredCount}/{totalQ} answered
@@ -138,33 +157,41 @@ function QuizPanel({ lesson, userId, onQuizComplete }) {
         )}
       </div>
 
-      {/* Score banner — shown after submission */}
+      {/* Outcome feedback banner — shown after submission */}
       {isLocked && (
         <motion.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           className={`p-4 rounded-xl border flex items-start gap-3 ${
-            isPassing
-              ? 'bg-sage/10 border-sage/30'
-              : 'bg-amber-50 border-amber-200'
+            isPassing ? 'bg-sage/10 border-sage/30' : 'bg-rose/10 border-rose/30'
           }`}
         >
-          <Trophy
-            className={`w-5 h-5 mt-0.5 shrink-0 ${isPassing ? 'text-sage' : 'text-amber-500'}`}
-          />
-          <div>
+          {isPassing ? (
+            <CheckCircle2 className="w-5 h-5 mt-0.5 shrink-0 text-sage" />
+          ) : (
+            <AlertTriangle className="w-5 h-5 mt-0.5 shrink-0 text-rose" />
+          )}
+          <div className="space-y-1">
             <p className="font-bold text-sm text-ink">
-              {isPassing ? 'Great work!' : 'Quiz Complete'}
+              {isSimulation
+                ? isPassing
+                  ? 'Safe Action Identified!'
+                  : 'High-Risk Action Taken'
+                : isPassing
+                ? 'Great work!'
+                : 'Quiz Complete'}
             </p>
-            <p className="text-xs text-ink/70 mt-0.5">
-              You scored{' '}
-              <span className="font-bold">
-                {result.correct_count}/{result.total_questions}
-              </span>{' '}
-              ({result.score_percent}%)
+            <p className="text-xs text-ink/80 leading-relaxed">
+              {isSimulation
+                ? isPassing
+                  ? 'Correct — this was a phishing attempt. Reporting the suspicious email protected the organization from potential credential theft.'
+                  : 'Unsafe choice — interacting with unverified external links or attachments creates high security exposure. Always verify sender domains or report directly to security.'
+                : `You scored ${result.correct_count}/${result.total_questions} (${result.score_percent}%)`}
             </p>
-            <p className="text-[11px] text-ink/50 mt-1">
-              This quiz is now locked. Your answers are saved.
+            <p className="text-[11px] text-ink/50 pt-0.5">
+              {isSimulation
+                ? 'Decision recorded. Your response has been evaluated.'
+                : 'This quiz is now locked. Your answers are saved.'}
             </p>
           </div>
         </motion.div>
@@ -181,7 +208,7 @@ function QuizPanel({ lesson, userId, onQuizComplete }) {
               className="p-4 bg-black/[0.02] rounded-xl border border-black/5 space-y-3"
             >
               <p className="font-bold text-xs text-ink">
-                {qIdx + 1}. {q.question_text}
+                {isSimulation ? q.question_text : `${qIdx + 1}. ${q.question_text}`}
               </p>
 
               <div className="space-y-2">
@@ -204,9 +231,9 @@ function QuizPanel({ lesson, userId, onQuizComplete }) {
                       bgColor = 'bg-sage/10'
                       textColor = 'text-sage font-bold'
                     } else if (isWrongChoice) {
-                      borderColor = 'border-red-400'
-                      bgColor = 'bg-red-50'
-                      textColor = 'text-red-700 font-bold'
+                      borderColor = 'border-rose/40'
+                      bgColor = 'bg-rose/10'
+                      textColor = 'text-rose font-bold'
                     }
                   } else if (isChosen) {
                     borderColor = 'border-coral'
@@ -230,7 +257,7 @@ function QuizPanel({ lesson, userId, onQuizComplete }) {
                         <CheckCircle2 className="w-4 h-4 text-sage shrink-0" />
                       )}
                       {isLocked && isWrongChoice && (
-                        <XCircle className="w-4 h-4 text-red-500 shrink-0" />
+                        <XCircle className="w-4 h-4 text-rose shrink-0" />
                       )}
                     </button>
                   )
@@ -243,10 +270,12 @@ function QuizPanel({ lesson, userId, onQuizComplete }) {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   className={`text-[11px] font-bold ${
-                    qResult.was_correct ? 'text-sage' : 'text-red-500'
+                    qResult.was_correct ? 'text-sage' : 'text-rose'
                   }`}
                 >
-                  {qResult.was_correct ? '✓ Correct' : '✗ Incorrect'}
+                  {qResult.was_correct
+                    ? '✓ Safe Action Confirmed'
+                    : '✗ Unsafe Action — Security Risk'}
                 </motion.p>
               )}
             </div>
@@ -258,7 +287,7 @@ function QuizPanel({ lesson, userId, onQuizComplete }) {
       {!isLocked && (
         <div className="space-y-2">
           {submitError && (
-            <p className="text-xs text-red-500 font-medium">{submitError}</p>
+            <p className="text-xs text-rose font-medium">{submitError}</p>
           )}
           <div className="flex items-center gap-4">
             <button
@@ -268,15 +297,21 @@ function QuizPanel({ lesson, userId, onQuizComplete }) {
               className={`px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all
                 ${
                   allAnswered && !submitting
-                    ? 'btn-primary'
+                    ? isSimulation
+                      ? 'btn-primary bg-coral hover:bg-coral/90'
+                      : 'btn-primary'
                     : 'bg-black/10 text-ink/40 cursor-not-allowed'
                 }`}
             >
-              {submitting ? 'Submitting…' : 'Submit Quiz'}
+              {submitting
+                ? 'Submitting...'
+                : isSimulation
+                ? 'Submit Incident Response'
+                : 'Submit Quiz'}
             </button>
             {!allAnswered && (
               <span className="text-[11px] text-ink/50">
-                Answer all {totalQ} questions to submit
+                Select an answer choice to submit your response
               </span>
             )}
           </div>
@@ -302,11 +337,64 @@ function LessonSidebar({
         Modules &amp; Lessons
       </h3>
       {modules.map((module, mIdx) => {
+        const isSimulation = module.module_type === 'simulation'
         const isOpen = openModuleIds.has(module.id)
         const lessons = module.lessons || []
         const completedCount = lessons.filter((l) => completedLessonIds.has(l.id)).length
         const modPct = moduleProgress[module.id]?.completion_percent || 0
 
+        // Simulation Module Branching: Render clean single scenario presentation card
+        if (isSimulation) {
+          const simLesson = lessons[0]
+          const isDone = simLesson ? completedLessonIds.has(simLesson.id) : false
+          const isSelected = activeLesson?.id === simLesson?.id
+
+          return (
+            <div
+              key={module.id}
+              className={`bg-white border rounded-2xl p-4 shadow-sm transition-all ${
+                isSelected ? 'border-coral ring-1 ring-coral/20' : 'border-black/10 hover:border-black/20'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="px-2 py-0.5 bg-coral/10 text-coral font-bold text-[10px] uppercase tracking-wider rounded-md flex items-center gap-1">
+                  <ShieldAlert className="w-3 h-3" /> Simulation
+                </span>
+                <span className="text-[11px] font-bold text-coral">{Math.round(modPct)}%</span>
+              </div>
+              <h4 className="font-bold text-sm text-ink mb-1">
+                Module {mIdx + 1}: {module.title}
+              </h4>
+              <p className="text-xs text-ink/60 line-clamp-2 mb-3">
+                {module.description || 'Interactive phishing scenario evaluation.'}
+              </p>
+
+              {simLesson && (
+                <button
+                  type="button"
+                  onClick={() => setActiveLesson(simLesson)}
+                  className={`w-full p-2.5 rounded-xl text-xs font-bold flex items-center justify-between transition-colors ${
+                    isSelected
+                      ? 'bg-coral text-white'
+                      : 'bg-black/5 hover:bg-black/10 text-ink'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <ShieldAlert className="w-4 h-4 shrink-0" />
+                    Scenario & Decision
+                  </span>
+                  {isDone ? (
+                    <CheckCircle2 className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-sage'}`} />
+                  ) : (
+                    <ChevronRight className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-ink/60'}`} />
+                  )}
+                </button>
+              )}
+            </div>
+          )
+        }
+
+        // Standard Training Module Accordion
         return (
           <div
             key={module.id}
@@ -361,8 +449,6 @@ function LessonSidebar({
                     const isDone = completedLessonIds.has(lesson.id)
                     const hasQuiz = (lesson.questions || []).length > 0 || lesson.lesson_type === 'quiz'
 
-                    // Frontend sequential locking rule:
-                    // Lesson lIdx is locked if it's not the first lesson and the previous lesson is not completed.
                     const isFirstLesson = lIdx === 0
                     const prevLessonDone = lIdx > 0 ? completedLessonIds.has(lessons[lIdx - 1].id) : true
                     const isLocked = !isFirstLesson && !prevLessonDone
@@ -383,7 +469,6 @@ function LessonSidebar({
                         className={`w-full p-3.5 text-left flex items-center justify-between text-xs transition-colors ${rowStyle}`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          {/* Lesson Type Icon */}
                           {lesson.lesson_type === 'video' ? (
                             <PlayCircle className={`w-4 h-4 shrink-0 ${isLocked ? 'text-ink/30' : 'text-coral'}`} />
                           ) : hasQuiz ? (
@@ -394,7 +479,6 @@ function LessonSidebar({
                           <span className="line-clamp-1">{lesson.title}</span>
                         </div>
 
-                        {/* Status Icon: Done, Locked, or Active Dot */}
                         <div className="shrink-0 ml-2">
                           {isDone ? (
                             <motion.div
@@ -424,13 +508,49 @@ function LessonSidebar({
 }
 
 // ─── ContentBlockRenderer Component ───────────────────────────────────────────
-function ContentBlockRenderer({ block, lesson, userId, onQuizComplete }) {
+function ContentBlockRenderer({ block, lesson, userId, onQuizComplete, isSimulation = false }) {
   const blockType = (block.block_type || 'text').toLowerCase()
   const rawContent = block.content || block.body || ''
 
   switch (blockType) {
     case 'text': {
       const sanitized = DOMPurify.sanitize(rawContent)
+      if (isSimulation) {
+        return (
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden my-4">
+            {/* Simulated Email Framing Header */}
+            <div className="bg-slate-100 px-5 py-3.5 border-b border-slate-200 space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-slate-600" />
+                  <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                    Simulated Email Message
+                  </span>
+                </div>
+                <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-200 uppercase tracking-wider">
+                  Unverified External Sender
+                </span>
+              </div>
+              <div className="text-xs space-y-1 pt-1 font-mono text-slate-600">
+                <p>
+                  <strong className="text-slate-800">From:</strong> IT Support Alert &lt;security-alert@company-update-verify.com&gt;
+                </p>
+                <p>
+                  <strong className="text-slate-800">Subject:</strong> {lesson?.title || 'Security Action Required'}
+                </p>
+                <p className="text-[11px]">
+                  <strong className="text-slate-800">To:</strong> Employee &lt;user@organization.com&gt;
+                </p>
+              </div>
+            </div>
+            {/* Email Body Content */}
+            <div
+              className="p-6 text-slate-800 text-sm leading-relaxed space-y-3 prose max-w-none font-sans"
+              dangerouslySetInnerHTML={{ __html: sanitized }}
+            />
+          </div>
+        )
+      }
       return (
         <div
           className="p-4 bg-black/[0.02] rounded-xl border border-black/5 leading-relaxed text-ink/90 text-sm space-y-2 prose prose-sm max-w-none"
@@ -469,7 +589,6 @@ function ContentBlockRenderer({ block, lesson, userId, onQuizComplete }) {
         )
       }
 
-      // Styled placeholder video card for sample/descriptive text
       return (
         <div className="p-6 bg-slate-900 text-white rounded-xl border border-slate-800 space-y-3 shadow-sm">
           <div className="flex items-center gap-3">
@@ -513,6 +632,7 @@ function ContentBlockRenderer({ block, lesson, userId, onQuizComplete }) {
           lesson={lesson}
           userId={userId}
           onQuizComplete={onQuizComplete}
+          isSimulation={isSimulation}
         />
       )
     }
@@ -532,6 +652,7 @@ function ContentBlockRenderer({ block, lesson, userId, onQuizComplete }) {
 // ─── LessonContentViewer Component ───────────────────────────────────────────
 function LessonContentViewer({
   activeLesson,
+  activeModule,
   completedLessonIds,
   userId,
   handleQuizComplete,
@@ -552,6 +673,7 @@ function LessonContentViewer({
     )
   }
 
+  const isSimulation = activeModule?.module_type === 'simulation'
   const contentBlocks = activeLesson.content_blocks || []
   const sortedBlocks = [...contentBlocks].sort(
     (a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)
@@ -561,11 +683,10 @@ function LessonContentViewer({
   const hasQuestions = (activeLesson.questions || []).length > 0
   const hasQuiz = hasQuestions || hasQuizBlock
 
-  // Quiz completion status (cached result in localStorage or backend attempt)
+  // Quiz completion status
   const isQuizSubmitted = !!loadQuizResult(userId, activeLesson.id)
   const isAlreadyCompleted = completedLessonIds.has(activeLesson.id)
 
-  // Gating rule: If lesson has a quiz, quiz must be submitted before Mark Complete is allowed
   const isQuizGateActive = hasQuiz && !isQuizSubmitted && !isAlreadyCompleted
   const isMarkCompleteDisabled = completing || isAlreadyCompleted || isQuizGateActive
 
@@ -574,7 +695,6 @@ function LessonContentViewer({
   const prevLesson = currentIdx > 0 ? flatLessons[currentIdx - 1] : null
   const nextLesson = currentIdx >= 0 && currentIdx < flatLessons.length - 1 ? flatLessons[currentIdx + 1] : null
 
-  // Gating rule: Next lesson is locked if nextLesson is not complete AND active lesson is not complete
   const isNextLocked = nextLesson
     ? !completedLessonIds.has(nextLesson.id) && !completedLessonIds.has(activeLesson.id)
     : false
@@ -582,22 +702,35 @@ function LessonContentViewer({
   return (
     <div className="lg:col-span-2">
       <div className="bg-white border border-black/10 rounded-2xl p-6 shadow-sm space-y-6">
+        {/* Simulation framing banner */}
+        {isSimulation && (
+          <div className="p-4 bg-coral/10 border border-coral/30 rounded-2xl flex items-center gap-3">
+            <ShieldAlert className="w-6 h-6 text-coral shrink-0" />
+            <div>
+              <h4 className="font-bold text-sm text-ink">Interactive Phishing Simulation</h4>
+              <p className="text-xs text-ink/70">
+                Analyze the simulated scenario below and select the safest incident response action.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Lesson header */}
         <div className="flex items-center justify-between border-b border-black/10 pb-4">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-coral">
-              Lesson {activeLesson.order_index}
+              {isSimulation ? 'Simulation Scenario' : `Lesson ${activeLesson.order_index}`}
             </span>
             <h3 className="font-bold text-xl text-ink mt-0.5">{activeLesson.title}</h3>
           </div>
           {isAlreadyCompleted && (
             <span className="flex items-center gap-1 text-xs font-bold text-sage bg-sage/10 px-3 py-1 rounded-full border border-sage/30">
-              <CheckCircle2 className="w-4 h-4" /> Complete
+              <CheckCircle2 className="w-4 h-4" /> {isSimulation ? 'Scenario Evaluated' : 'Complete'}
             </span>
           )}
         </div>
 
-        {/* Lesson content blocks - rendered in continuous scroll */}
+        {/* Lesson content blocks */}
         <div className="space-y-4">
           {sortedBlocks.length > 0 ? (
             sortedBlocks.map((block, bIdx) => (
@@ -607,6 +740,7 @@ function LessonContentViewer({
                 lesson={activeLesson}
                 userId={userId}
                 onQuizComplete={handleQuizComplete}
+                isSimulation={isSimulation}
               />
             ))
           ) : (
@@ -614,11 +748,6 @@ function LessonContentViewer({
               <p>
                 Phishing attacks trick individuals into revealing sensitive information such
                 as usernames, passwords, or financial credentials.
-              </p>
-              <p>
-                Always inspect email header addresses, verify domain URLs before entering
-                login details, and report suspicious messages immediately using the Opterio
-                report button.
               </p>
             </div>
           )}
@@ -630,6 +759,7 @@ function LessonContentViewer({
             lesson={activeLesson}
             userId={userId}
             onQuizComplete={handleQuizComplete}
+            isSimulation={isSimulation}
           />
         )}
 
@@ -644,7 +774,9 @@ function LessonContentViewer({
             {isQuizGateActive && (
               <span className="text-xs text-amber-700 font-bold flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
                 <HelpCircle className="w-4 h-4 shrink-0 text-amber-500" />
-                Complete the quiz above to mark this lesson done
+                {isSimulation
+                  ? 'Submit your decision response above to finish this simulation'
+                  : 'Complete the quiz above to mark this lesson done'}
               </span>
             )}
 
@@ -662,10 +794,10 @@ function LessonContentViewer({
             >
               {isAlreadyCompleted ? (
                 <>
-                  <Check className="w-4 h-4" /> Lesson Completed
+                  <Check className="w-4 h-4" /> {isSimulation ? 'Simulation Complete' : 'Lesson Completed'}
                 </>
               ) : completing ? (
-                'Saving…'
+                'Saving...'
               ) : (
                 'Mark Complete'
               )}
@@ -751,6 +883,11 @@ export default function CourseDetail() {
     return list
   }, [course])
 
+  const activeModule = React.useMemo(() => {
+    if (!activeLesson || !course?.modules) return null
+    return course.modules.find((m) => m.id === activeLesson.module_id)
+  }, [activeLesson, course])
+
   const handleNavigate = useCallback((targetLesson) => {
     if (!targetLesson) return
     setActiveLesson(targetLesson)
@@ -796,7 +933,6 @@ export default function CourseDetail() {
           if (startLesson) break
         }
 
-        // Fallback to first lesson overall if all are completed or no incomplete lesson found
         if (!startLesson && courseData.modules[0].lessons?.[0]) {
           startLesson = courseData.modules[0].lessons[0]
           startModuleId = courseData.modules[0].id
@@ -834,7 +970,6 @@ export default function CourseDetail() {
     return () => controller.abort()
   }, [fetchCourseDetail])
 
-  // Periodic time save (every 30s) and save on component unmount / lesson switch
   useEffect(() => {
     if (!activeLesson?.id) return
     const lessonId = activeLesson.id
@@ -932,13 +1067,11 @@ export default function CourseDetail() {
     }
   }
 
-  // Called by QuizPanel after a successful quiz submission
   const handleQuizComplete = useCallback(() => {
     if (!activeLesson) return
     setCompletedLessonIds((prev) => new Set([...prev, activeLesson.id]))
     const elapsedSeconds = Math.floor((Date.now() - startTimeRef.current) / 1000) || 0
     startTimeRef.current = Date.now()
-    // Also call the lesson-complete endpoint to register progress
     apiClient
       .post(`/api/progress/lesson/${activeLesson.id}/complete`, {
         time_spent_seconds: elapsedSeconds,
@@ -947,7 +1080,6 @@ export default function CourseDetail() {
       .catch(() => refreshModuleProgress(activeLesson.module_id))
   }, [activeLesson, refreshModuleProgress])
 
-  // ── Render ──────────────────────────────────────────────────────────────────
   if (loading) {
     return (
       <div className="space-y-6">
@@ -1039,6 +1171,7 @@ export default function CourseDetail() {
 
         <LessonContentViewer
           activeLesson={activeLesson}
+          activeModule={activeModule}
           completedLessonIds={completedLessonIds}
           userId={userId}
           handleQuizComplete={handleQuizComplete}
