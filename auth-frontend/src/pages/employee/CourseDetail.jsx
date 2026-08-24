@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   ChevronDown,
+  ChevronUp,
   ChevronRight,
   ChevronLeft,
   CheckCircle2,
@@ -18,6 +19,7 @@ import {
   Mail,
   ShieldAlert,
   AlertTriangle,
+  Sparkles,
 } from 'lucide-react'
 import apiClient from '../../api/client'
 import { parseApiError } from '../../utils/parseApiError'
@@ -51,16 +53,13 @@ function QuizPanel({ lesson, userId, onQuizComplete, isSimulation = false }) {
   const questions = lesson.questions || []
   const totalQ = questions.length
 
-  // selected answers before submission: { [questionId]: answerId }
   const [selected, setSelected] = useState({})
-  // locked result after submission: QuizResult shape or null
   const [result, setResult] = useState(() => loadQuizResult(userId, lesson.id))
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
 
-  // On mount, try to restore from backend in case localStorage was cleared
   useEffect(() => {
-    if (result) return // already have a cached result
+    if (result) return
     if (!lesson.id || totalQ === 0) return
 
     apiClient
@@ -78,7 +77,7 @@ function QuizPanel({ lesson, userId, onQuizComplete, isSimulation = false }) {
           saveQuizResult(userId, lesson.id, restored)
         }
       })
-      .catch(() => {}) // non-critical
+      .catch(() => {})
   }, [lesson.id])
 
   if (totalQ === 0) return null
@@ -87,7 +86,6 @@ function QuizPanel({ lesson, userId, onQuizComplete, isSimulation = false }) {
   const allAnswered = answeredCount === totalQ
   const isLocked = !!result
 
-  // Build a quick lookup: questionId → { selected_answer_id, correct_answer_id, was_correct }
   const resultMap = {}
   if (result?.results) {
     for (const r of result.results) {
@@ -115,7 +113,7 @@ function QuizPanel({ lesson, userId, onQuizComplete, isSimulation = false }) {
       const quizResult = res.data?.data
       setResult(quizResult)
       saveQuizResult(userId, lesson.id, quizResult)
-      onQuizComplete?.()
+      onQuizComplete?.(lesson.id, quizResult)
     } catch (err) {
       setSubmitError(parseApiError(err) || 'Submission failed. Please try again.')
     } finally {
@@ -264,7 +262,6 @@ function QuizPanel({ lesson, userId, onQuizComplete, isSimulation = false }) {
                 })}
               </div>
 
-              {/* Per-question verdict */}
               {isLocked && qResult && (
                 <motion.p
                   initial={{ opacity: 0 }}
@@ -283,7 +280,6 @@ function QuizPanel({ lesson, userId, onQuizComplete, isSimulation = false }) {
         })}
       </div>
 
-      {/* Submit button — only shown before submission */}
       {!isLocked && (
         <div className="space-y-2">
           {submitError && (
@@ -317,192 +313,6 @@ function QuizPanel({ lesson, userId, onQuizComplete, isSimulation = false }) {
           </div>
         </div>
       )}
-    </div>
-  )
-}
-
-// ─── LessonSidebar Component ──────────────────────────────────────────────────
-function LessonSidebar({
-  modules,
-  openModuleIds,
-  toggleModule,
-  completedLessonIds,
-  moduleProgress,
-  activeLesson,
-  setActiveLesson,
-}) {
-  return (
-    <div className="space-y-3 lg:sticky lg:top-6 lg:self-start lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto pr-1">
-      <h3 className="font-bold text-sm text-ink uppercase tracking-wider px-1">
-        Modules &amp; Lessons
-      </h3>
-      {modules.map((module, mIdx) => {
-        const isSimulation = module.module_type === 'simulation'
-        const isOpen = openModuleIds.has(module.id)
-        const lessons = module.lessons || []
-        const completedCount = lessons.filter((l) => completedLessonIds.has(l.id)).length
-        const modPct = moduleProgress[module.id]?.completion_percent || 0
-
-        // Simulation Module Branching: Render clean single scenario presentation card
-        if (isSimulation) {
-          const simLesson = lessons[0]
-          const isDone = simLesson ? completedLessonIds.has(simLesson.id) : false
-          const isSelected = activeLesson?.id === simLesson?.id
-
-          return (
-            <div
-              key={module.id}
-              className={`bg-white border rounded-2xl p-4 shadow-sm transition-all ${
-                isSelected ? 'border-coral ring-1 ring-coral/20' : 'border-black/10 hover:border-black/20'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <span className="px-2 py-0.5 bg-coral/10 text-coral font-bold text-[10px] uppercase tracking-wider rounded-md flex items-center gap-1">
-                  <ShieldAlert className="w-3 h-3" /> Simulation
-                </span>
-                <span className="text-[11px] font-bold text-coral">{Math.round(modPct)}%</span>
-              </div>
-              <h4 className="font-bold text-sm text-ink mb-1">
-                Module {mIdx + 1}: {module.title}
-              </h4>
-              <p className="text-xs text-ink/60 line-clamp-2 mb-3">
-                {module.description || 'Interactive phishing scenario evaluation.'}
-              </p>
-
-              {simLesson && (
-                <button
-                  type="button"
-                  onClick={() => setActiveLesson(simLesson)}
-                  className={`w-full p-2.5 rounded-xl text-xs font-bold flex items-center justify-between transition-colors ${
-                    isSelected
-                      ? 'bg-coral text-white'
-                      : 'bg-black/5 hover:bg-black/10 text-ink'
-                  }`}
-                >
-                  <span className="flex items-center gap-2">
-                    <ShieldAlert className="w-4 h-4 shrink-0" />
-                    Scenario & Decision
-                  </span>
-                  {isDone ? (
-                    <CheckCircle2 className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-sage'}`} />
-                  ) : (
-                    <ChevronRight className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-ink/60'}`} />
-                  )}
-                </button>
-              )}
-            </div>
-          )
-        }
-
-        // Standard Training Module Accordion
-        return (
-          <div
-            key={module.id}
-            className="bg-white border border-black/10 rounded-2xl overflow-hidden shadow-sm"
-          >
-            <button
-              type="button"
-              onClick={() => toggleModule(module.id)}
-              className="w-full p-4 text-left flex items-center justify-between bg-black/[0.02] hover:bg-black/[0.04] transition-colors"
-            >
-              <div className="flex-1 min-w-0">
-                <div className="font-bold text-sm text-ink flex items-center justify-between gap-2 pr-2">
-                  <span className="truncate">Module {mIdx + 1}: {module.title}</span>
-                  <span className="text-[11px] font-bold text-coral shrink-0">
-                    {Math.round(modPct)}%
-                  </span>
-                </div>
-                <div className="text-[11px] text-ink/60 mt-0.5 font-medium">
-                  {completedCount}/{lessons.length} lessons complete
-                </div>
-                {/* Module progress bar */}
-                <div className="h-1.5 w-full bg-black/10 rounded-full overflow-hidden mt-2">
-                  <motion.div
-                    className="h-full bg-coral rounded-full"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${modPct}%` }}
-                    transition={{ duration: 0.4 }}
-                  />
-                </div>
-              </div>
-              <div className="ml-3 shrink-0">
-                {isOpen
-                  ? <ChevronDown className="w-4 h-4 text-ink/60" />
-                  : <ChevronRight className="w-4 h-4 text-ink/60" />}
-              </div>
-            </button>
-
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="divide-y divide-black/5"
-                >
-                  {lessons.length === 0 && (
-                    <p className="px-4 py-3 text-[11px] text-ink/40">No lessons yet.</p>
-                  )}
-                  {lessons.map((lesson, lIdx) => {
-                    const isSelected = activeLesson?.id === lesson.id
-                    const isDone = completedLessonIds.has(lesson.id)
-                    const hasQuiz = (lesson.questions || []).length > 0 || lesson.lesson_type === 'quiz'
-
-                    const isFirstLesson = lIdx === 0
-                    const prevLessonDone = lIdx > 0 ? completedLessonIds.has(lessons[lIdx - 1].id) : true
-                    const isLocked = !isFirstLesson && !prevLessonDone
-
-                    let rowStyle = 'hover:bg-black/[0.02] text-ink/80'
-                    if (isLocked) {
-                      rowStyle = 'bg-black/[0.03] text-ink/40 cursor-not-allowed opacity-60'
-                    } else if (isSelected) {
-                      rowStyle = 'bg-coral/10 text-ink font-bold border-l-4 border-coral shadow-sm'
-                    }
-
-                    return (
-                      <button
-                        key={lesson.id}
-                        type="button"
-                        disabled={isLocked}
-                        onClick={() => !isLocked && setActiveLesson(lesson)}
-                        className={`w-full p-3.5 text-left flex items-center justify-between text-xs transition-colors ${rowStyle}`}
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          {lesson.lesson_type === 'video' ? (
-                            <PlayCircle className={`w-4 h-4 shrink-0 ${isLocked ? 'text-ink/30' : 'text-coral'}`} />
-                          ) : hasQuiz ? (
-                            <HelpCircle className={`w-4 h-4 shrink-0 ${isLocked ? 'text-ink/30' : 'text-sage'}`} />
-                          ) : (
-                            <FileText className={`w-4 h-4 shrink-0 ${isLocked ? 'text-ink/30' : 'text-ink/60'}`} />
-                          )}
-                          <span className="line-clamp-1">{lesson.title}</span>
-                        </div>
-
-                        <div className="shrink-0 ml-2">
-                          {isDone ? (
-                            <motion.div
-                              initial={{ scale: 0 }}
-                              animate={{ scale: 1 }}
-                              transition={{ type: 'spring' }}
-                            >
-                              <CheckCircle2 className="w-4 h-4 text-sage" />
-                            </motion.div>
-                          ) : isLocked ? (
-                            <Lock className="w-4 h-4 text-ink/30" />
-                          ) : isSelected ? (
-                            <span className="w-2 h-2 rounded-full bg-coral inline-block" />
-                          ) : null}
-                        </div>
-                      </button>
-                    )
-                  })}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        )
-      })}
     </div>
   )
 }
@@ -569,7 +379,7 @@ function ContentBlockRenderer({ block, lesson, userId, onQuizComplete, isSimulat
           embedUrl = rawContent.replace('watch?v=', 'embed/')
         }
         return (
-          <div className="rounded-xl overflow-hidden border border-black/10 shadow-sm aspect-video bg-black">
+          <div className="rounded-xl overflow-hidden border border-black/10 shadow-sm aspect-video bg-black my-4">
             <iframe
               src={embedUrl}
               title={block.title || 'Lesson Video'}
@@ -583,14 +393,14 @@ function ContentBlockRenderer({ block, lesson, userId, onQuizComplete, isSimulat
 
       if (rawContent.startsWith('http') || rawContent.endsWith('.mp4') || rawContent.endsWith('.webm')) {
         return (
-          <div className="rounded-xl overflow-hidden border border-black/10 bg-black">
+          <div className="rounded-xl overflow-hidden border border-black/10 bg-black my-4">
             <video src={rawContent} controls className="w-full h-auto max-h-[450px]" />
           </div>
         )
       }
 
       return (
-        <div className="p-6 bg-slate-900 text-white rounded-xl border border-slate-800 space-y-3 shadow-sm">
+        <div className="p-6 bg-slate-900 text-white rounded-xl border border-slate-800 space-y-3 shadow-sm my-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-coral/20 flex items-center justify-center text-coral">
               <PlayCircle className="w-6 h-6" />
@@ -606,7 +416,7 @@ function ContentBlockRenderer({ block, lesson, userId, onQuizComplete, isSimulat
 
     case 'image': {
       return (
-        <figure className="space-y-2">
+        <figure className="space-y-2 my-4">
           <div className="rounded-xl overflow-hidden border border-black/10 bg-black/[0.02]">
             <img
               src={rawContent}
@@ -641,7 +451,7 @@ function ContentBlockRenderer({ block, lesson, userId, onQuizComplete, isSimulat
       const sanitized = DOMPurify.sanitize(rawContent)
       return (
         <div
-          className="p-4 bg-black/[0.02] rounded-xl border border-black/5 leading-relaxed text-ink/90 text-sm"
+          className="p-4 bg-black/[0.02] rounded-xl border border-black/5 leading-relaxed text-ink/90 text-sm my-4"
           dangerouslySetInnerHTML={{ __html: sanitized }}
         />
       )
@@ -649,223 +459,271 @@ function ContentBlockRenderer({ block, lesson, userId, onQuizComplete, isSimulat
   }
 }
 
-// ─── LessonContentViewer Component ───────────────────────────────────────────
-function LessonContentViewer({
-  activeLesson,
-  activeModule,
-  completedLessonIds,
+// ─── LessonAccordionCard (TryHackMe Style Continuous Accordion) ───────────────
+function LessonAccordionCard({
+  lesson,
+  lessonIndex,
+  module,
+  isCompleted,
+  isLocked,
+  isExpanded,
+  onToggleExpand,
   userId,
-  handleQuizComplete,
-  handleMarkComplete,
+  onMarkComplete,
+  onQuizComplete,
   completing,
-  flatLessons = [],
-  onNavigate,
 }) {
-  if (!activeLesson) {
-    return (
-      <div className="lg:col-span-2">
-        <EmptyState
-          icon={FileText}
-          title="Select a Lesson"
-          message="Choose a lesson from the left module sidebar to begin training."
-        />
-      </div>
-    )
-  }
+  const isSimulation = module?.module_type === 'simulation'
+  const lessonRef = useRef(null)
+  const [scrollProgress, setScrollProgress] = useState(0)
 
-  const isSimulation = activeModule?.module_type === 'simulation'
-  const contentBlocks = activeLesson.content_blocks || []
+  // Ambient Progress Rail: calculate scroll progress inside expanded lesson
+  useEffect(() => {
+    if (!isExpanded || !lessonRef.current) return
+
+    const handleScroll = () => {
+      const el = lessonRef.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const windowHeight = window.innerHeight
+      const totalHeight = rect.height
+
+      if (rect.top > windowHeight) {
+        setScrollProgress(0)
+      } else if (rect.bottom < 0) {
+        setScrollProgress(100)
+      } else {
+        const visibleTop = Math.max(0, windowHeight - rect.top)
+        const pct = Math.min(100, Math.max(0, (visibleTop / (totalHeight + windowHeight)) * 100))
+        setScrollProgress(pct)
+      }
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    handleScroll()
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [isExpanded])
+
+  const contentBlocks = lesson.content_blocks || []
   const sortedBlocks = [...contentBlocks].sort(
     (a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)
   )
 
   const hasQuizBlock = sortedBlocks.some((b) => (b.block_type || '').toLowerCase() === 'quiz')
-  const hasQuestions = (activeLesson.questions || []).length > 0
+  const hasQuestions = (lesson.questions || []).length > 0
   const hasQuiz = hasQuestions || hasQuizBlock
 
-  // Quiz completion status
-  const isQuizSubmitted = !!loadQuizResult(userId, activeLesson.id)
-  const isAlreadyCompleted = completedLessonIds.has(activeLesson.id)
-
-  const isQuizGateActive = hasQuiz && !isQuizSubmitted && !isAlreadyCompleted
-  const isMarkCompleteDisabled = completing || isAlreadyCompleted || isQuizGateActive
-
-  // Flat sequence navigation calculation
-  const currentIdx = flatLessons.findIndex((l) => l.id === activeLesson.id)
-  const prevLesson = currentIdx > 0 ? flatLessons[currentIdx - 1] : null
-  const nextLesson = currentIdx >= 0 && currentIdx < flatLessons.length - 1 ? flatLessons[currentIdx + 1] : null
-
-  const isNextLocked = nextLesson
-    ? !completedLessonIds.has(nextLesson.id) && !completedLessonIds.has(activeLesson.id)
-    : false
+  const isQuizSubmitted = !!loadQuizResult(userId, lesson.id)
+  const isQuizGateActive = hasQuiz && !isQuizSubmitted && !isCompleted
+  const isMarkCompleteDisabled = completing || isCompleted || isQuizGateActive
 
   return (
-    <div className="lg:col-span-2">
-      <div className="bg-white border border-black/10 rounded-2xl p-6 shadow-sm space-y-6">
-        {/* Simulation framing banner */}
-        {isSimulation && (
-          <div className="p-4 bg-coral/10 border border-coral/30 rounded-2xl flex items-center gap-3">
-            <ShieldAlert className="w-6 h-6 text-coral shrink-0" />
-            <div>
-              <h4 className="font-bold text-sm text-ink">Interactive Phishing Simulation</h4>
-              <p className="text-xs text-ink/70">
-                Analyze the simulated scenario below and select the safest incident response action.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Lesson header */}
-        <div className="flex items-center justify-between border-b border-black/10 pb-4">
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-coral">
-              {isSimulation ? 'Simulation Scenario' : `Lesson ${activeLesson.order_index}`}
-            </span>
-            <h3 className="font-bold text-xl text-ink mt-0.5">{activeLesson.title}</h3>
-          </div>
-          {isAlreadyCompleted && (
-            <span className="flex items-center gap-1 text-xs font-bold text-sage bg-sage/10 px-3 py-1 rounded-full border border-sage/30">
-              <CheckCircle2 className="w-4 h-4" /> {isSimulation ? 'Scenario Evaluated' : 'Complete'}
-            </span>
-          )}
-        </div>
-
-        {/* Lesson content blocks */}
-        <div className="space-y-4">
-          {sortedBlocks.length > 0 ? (
-            sortedBlocks.map((block, bIdx) => (
-              <ContentBlockRenderer
-                key={block.id || bIdx}
-                block={block}
-                lesson={activeLesson}
-                userId={userId}
-                onQuizComplete={handleQuizComplete}
-                isSimulation={isSimulation}
-              />
-            ))
-          ) : (
-            <div className="p-4 bg-black/[0.02] rounded-xl border border-black/5 leading-relaxed space-y-3 text-sm text-ink/90">
-              <p>
-                Phishing attacks trick individuals into revealing sensitive information such
-                as usernames, passwords, or financial credentials.
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* Quiz — rendered when lesson has questions and no explicit quiz block was in content_blocks */}
-        {hasQuestions && !hasQuizBlock && (
-          <QuizPanel
-            lesson={activeLesson}
-            userId={userId}
-            onQuizComplete={handleQuizComplete}
-            isSimulation={isSimulation}
+    <div
+      ref={lessonRef}
+      id={`lesson-${lesson.id}`}
+      className={`relative bg-white border rounded-2xl overflow-hidden shadow-sm transition-all ${
+        isLocked
+          ? 'border-black/10 bg-black/[0.02] opacity-75'
+          : isCompleted
+          ? 'border-sage/40 hover:border-sage'
+          : isExpanded
+          ? 'border-coral ring-1 ring-coral/20'
+          : 'border-black/15 hover:border-black/30'
+      }`}
+    >
+      {/* Ambient Progress Rail: Vertical bar down left edge for expanded active lesson */}
+      {isExpanded && !isLocked && (
+        <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-black/5 overflow-hidden z-10 rounded-l-2xl">
+          <motion.div
+            className="w-full bg-coral"
+            style={{ height: `${isCompleted ? 100 : Math.max(15, scrollProgress)}%` }}
+            transition={{ ease: 'easeOut', duration: 0.1 }}
           />
-        )}
+        </div>
+      )}
 
-        {/* Mark Complete footer */}
-        <div className="pt-4 border-t border-black/10 flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-1.5 text-xs text-ink/60">
-            <Clock className="w-4 h-4 text-coral" />
-            Auto-syncing time spent every 30s
+      {/* Accordion Header */}
+      <button
+        type="button"
+        disabled={isLocked}
+        onClick={() => !isLocked && onToggleExpand(lesson.id)}
+        className={`w-full p-4 pl-6 text-left flex items-center justify-between transition-colors ${
+          isLocked
+            ? 'cursor-not-allowed bg-black/[0.02]'
+            : isExpanded
+            ? 'bg-coral/[0.04]'
+            : 'hover:bg-black/[0.02]'
+        }`}
+      >
+        <div className="flex items-center gap-3 min-w-0 pr-2">
+          {/* Status Icon */}
+          <div className="shrink-0">
+            {isCompleted ? (
+              <CheckCircle2 className="w-5 h-5 text-sage" />
+            ) : isLocked ? (
+              <Lock className="w-5 h-5 text-ink/30" />
+            ) : isSimulation ? (
+              <ShieldAlert className="w-5 h-5 text-coral" />
+            ) : lesson.lesson_type === 'video' ? (
+              <PlayCircle className="w-5 h-5 text-coral" />
+            ) : (
+              <FileText className="w-5 h-5 text-ink/60" />
+            )}
           </div>
 
-          <div className="flex items-center gap-3">
-            {isQuizGateActive && (
-              <span className="text-xs text-amber-700 font-bold flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
-                <HelpCircle className="w-4 h-4 shrink-0 text-amber-500" />
-                {isSimulation
-                  ? 'Submit your decision response above to finish this simulation'
-                  : 'Complete the quiz above to mark this lesson done'}
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-ink/50">
+                {isSimulation ? 'Simulation Scenario' : `Lesson ${lessonIndex + 1}`}
               </span>
+              {isCompleted && (
+                <span className="text-[10px] font-bold text-sage bg-sage/10 px-2 py-0.5 rounded-full border border-sage/20">
+                  Completed
+                </span>
+              )}
+              {isLocked && (
+                <span className="text-[10px] font-bold text-ink/40 bg-black/5 px-2 py-0.5 rounded-full">
+                  Locked
+                </span>
+              )}
+            </div>
+            <h4 className="font-bold text-base text-ink line-clamp-1 mt-0.5">
+              {lesson.title}
+            </h4>
+          </div>
+        </div>
+
+        <div className="shrink-0 flex items-center gap-2">
+          {!isLocked && (
+            <div className="p-1 rounded-lg hover:bg-black/5 text-ink/60">
+              {isExpanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+            </div>
+          )}
+        </div>
+      </button>
+
+      {/* Accordion Body Content */}
+      <AnimatePresence initial={false}>
+        {isExpanded && !isLocked && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="border-t border-black/10 p-6 pl-8 space-y-6"
+          >
+            {/* Simulation Special Framing Banner */}
+            {isSimulation && (
+              <div className="p-4 bg-coral/10 border border-coral/30 rounded-2xl flex items-center gap-3">
+                <ShieldAlert className="w-6 h-6 text-coral shrink-0" />
+                <div>
+                  <h5 className="font-bold text-sm text-ink">Interactive Phishing Simulation</h5>
+                  <p className="text-xs text-ink/70 mt-0.5">
+                    Evaluate the email scenario below and select the safest incident response action.
+                  </p>
+                </div>
+              </div>
             )}
 
-            <button
-              type="button"
-              onClick={handleMarkComplete}
-              disabled={isMarkCompleteDisabled}
-              className={`px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
-                isAlreadyCompleted
-                  ? 'bg-sage/20 text-sage cursor-default border border-sage/30'
-                  : isQuizGateActive
-                  ? 'bg-black/10 text-ink/40 cursor-not-allowed border border-black/10'
-                  : 'btn-primary'
-              }`}
-            >
-              {isAlreadyCompleted ? (
-                <>
-                  <Check className="w-4 h-4" /> {isSimulation ? 'Simulation Complete' : 'Lesson Completed'}
-                </>
-              ) : completing ? (
-                'Saving...'
+            {/* Content Blocks */}
+            <div className="space-y-4">
+              {sortedBlocks.length > 0 ? (
+                sortedBlocks.map((block, bIdx) => (
+                  <ContentBlockRenderer
+                    key={block.id || bIdx}
+                    block={block}
+                    lesson={lesson}
+                    userId={userId}
+                    onQuizComplete={(lId, res) => onQuizComplete(lesson.id, res)}
+                    isSimulation={isSimulation}
+                  />
+                ))
               ) : (
-                'Mark Complete'
+                <div className="p-4 bg-black/[0.02] rounded-xl border border-black/5 leading-relaxed text-sm text-ink/90">
+                  <p>
+                    Phishing attacks trick individuals into revealing sensitive information such
+                    as usernames, passwords, or financial credentials.
+                  </p>
+                </div>
               )}
-            </button>
-          </div>
-        </div>
+            </div>
 
-        {/* Lesson Navigation Footer: Previous / Next */}
-        <div className="pt-4 border-t border-black/10 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            disabled={!prevLesson}
-            onClick={() => onNavigate?.(prevLesson)}
-            className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
-              !prevLesson
-                ? 'bg-black/5 text-ink/30 cursor-not-allowed border border-black/5'
-                : 'bg-black/5 hover:bg-black/10 text-ink border border-black/10'
-            }`}
-          >
-            <ChevronLeft className="w-4 h-4" /> Previous Lesson
-          </button>
+            {/* Standalone Quiz Panel */}
+            {hasQuestions && !hasQuizBlock && (
+              <QuizPanel
+                lesson={lesson}
+                userId={userId}
+                onQuizComplete={(lId, res) => onQuizComplete(lesson.id, res)}
+                isSimulation={isSimulation}
+              />
+            )}
 
-          {flatLessons.length > 0 && (
-            <span className="text-[11px] font-bold text-ink/40">
-              Lesson {currentIdx >= 0 ? currentIdx + 1 : 1} of {flatLessons.length}
-            </span>
-          )}
+            {/* Lesson Completion Action Bar */}
+            <div className="pt-4 border-t border-black/10 flex items-center justify-between flex-wrap gap-3">
+              <div className="flex items-center gap-1.5 text-xs text-ink/60">
+                <Clock className="w-4 h-4 text-coral" />
+                Auto-syncing time spent
+              </div>
 
-          <button
-            type="button"
-            disabled={!nextLesson || isNextLocked}
-            onClick={() => onNavigate?.(nextLesson)}
-            className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
-              !nextLesson || isNextLocked
-                ? 'bg-black/5 text-ink/30 cursor-not-allowed border border-black/5'
-                : 'btn-primary'
-            }`}
-            title={isNextLocked ? 'Complete current lesson to unlock next' : ''}
-          >
-            Next Lesson <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
+              <div className="flex items-center gap-3">
+                {isQuizGateActive && (
+                  <span className="text-xs text-amber-700 font-bold flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+                    <HelpCircle className="w-4 h-4 shrink-0 text-amber-500" />
+                    {isSimulation
+                      ? 'Submit your decision response above to finish this simulation'
+                      : 'Complete the quiz above to mark this lesson done'}
+                  </span>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => onMarkComplete(lesson.id, module.id)}
+                  disabled={isMarkCompleteDisabled}
+                  className={`px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+                    isCompleted
+                      ? 'bg-sage/20 text-sage cursor-default border border-sage/30'
+                      : isQuizGateActive
+                      ? 'bg-black/10 text-ink/40 cursor-not-allowed border border-black/10'
+                      : 'btn-primary'
+                  }`}
+                >
+                  {isCompleted ? (
+                    <>
+                      <Check className="w-4 h-4" /> {isSimulation ? 'Simulation Complete' : 'Lesson Completed'}
+                    </>
+                  ) : completing ? (
+                    'Saving...'
+                  ) : (
+                    'Mark Complete'
+                  )}
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
 
-// ─── Main CourseDetail Component ──────────────────────────────────────────────
+// ─── Main CourseDetail Component (Continuous Scroll Player) ───────────────────
 export default function CourseDetail() {
   const { id } = useParams()
   const [course, setCourse] = useState(null)
-  const [activeLesson, setActiveLesson] = useState(null)
   const [completedLessonIds, setCompletedLessonIds] = useState(new Set())
-  const [openModuleIds, setOpenModuleIds] = useState(new Set())
-  const [moduleProgress, setModuleProgress] = useState({}) // { [moduleId]: { completion_percent, completed } }
+  const [expandedLessonIds, setExpandedLessonIds] = useState(new Set())
+  const [moduleProgress, setModuleProgress] = useState({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [completing, setCompleting] = useState(false)
 
-  // Time tracking refs
   const startTimeRef = useRef(Date.now())
   const intervalRef = useRef(null)
 
-  // Get current user id from Zustand auth store
   const user = useAuthStore((state) => state.user)
   const userId = user?.id || user?.sub || 'anon'
 
-  // Flat ordered list of all lessons across all modules
+  // Flat ordered list of all lessons
   const flatLessons = React.useMemo(() => {
     if (!course?.modules) return []
     const list = []
@@ -883,17 +741,6 @@ export default function CourseDetail() {
     return list
   }, [course])
 
-  const activeModule = React.useMemo(() => {
-    if (!activeLesson || !course?.modules) return null
-    return course.modules.find((m) => m.id === activeLesson.module_id)
-  }, [activeLesson, course])
-
-  const handleNavigate = useCallback((targetLesson) => {
-    if (!targetLesson) return
-    setActiveLesson(targetLesson)
-    setOpenModuleIds((prev) => new Set([...prev, targetLesson.module_id]))
-  }, [])
-
   const fetchCourseDetail = useCallback(async (signal) => {
     setLoading(true)
     setError(null)
@@ -906,7 +753,6 @@ export default function CourseDetail() {
       const courseData = courseRes.data?.data
       setCourse(courseData)
 
-      // Build completedLessonIds from lesson-level progress
       const completedSet = new Set()
       if (courseData?.modules) {
         for (const mod of courseData.modules) {
@@ -917,31 +763,32 @@ export default function CourseDetail() {
       }
       setCompletedLessonIds(completedSet)
 
-      // Find first incomplete lesson to set as active start, or fallback to first overall
-      if (courseData?.modules?.length > 0) {
-        let startLesson = null
-        let startModuleId = null
-
-        for (const mod of courseData.modules) {
-          for (const les of mod.lessons || []) {
+      // Auto-expand first incomplete lesson, or fallback to first lesson overall
+      let firstIncompleteId = null
+      if (courseData?.modules) {
+        const sortedMods = [...courseData.modules].sort(
+          (a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)
+        )
+        for (const mod of sortedMods) {
+          const sortedLes = [...(mod.lessons || [])].sort(
+            (a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)
+          )
+          for (const les of sortedLes) {
             if (!completedSet.has(les.id)) {
-              startLesson = les
-              startModuleId = mod.id
+              firstIncompleteId = les.id
               break
             }
           }
-          if (startLesson) break
+          if (firstIncompleteId) break
         }
+      }
 
-        if (!startLesson && courseData.modules[0].lessons?.[0]) {
-          startLesson = courseData.modules[0].lessons[0]
-          startModuleId = courseData.modules[0].id
-        }
+      if (!firstIncompleteId && flatLessons[0]) {
+        firstIncompleteId = flatLessons[0].id
+      }
 
-        if (startLesson) {
-          setActiveLesson(startLesson)
-          setOpenModuleIds(new Set([startModuleId]))
-        }
+      if (firstIncompleteId) {
+        setExpandedLessonIds(new Set([firstIncompleteId]))
       }
 
       // Build module progress map
@@ -962,7 +809,7 @@ export default function CourseDetail() {
       setError(err.response?.data?.detail || err.message || 'Failed to load course details')
       setLoading(false)
     }
-  }, [id])
+  }, [id, flatLessons])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -970,67 +817,16 @@ export default function CourseDetail() {
     return () => controller.abort()
   }, [fetchCourseDetail])
 
-  useEffect(() => {
-    if (!activeLesson?.id) return
-    const lessonId = activeLesson.id
-    startTimeRef.current = Date.now()
-
-    intervalRef.current = setInterval(() => {
-      const elapsedSeconds = Math.floor((Date.now() - startTimeRef.current) / 1000)
-      if (elapsedSeconds > 0) {
-        startTimeRef.current = Date.now()
-        apiClient
-          .post(`/api/progress/lesson/${lessonId}/complete`, {
-            time_spent_seconds: elapsedSeconds,
-          })
-          .catch(() => {})
-      }
-    }, 30000)
-
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current)
-      }
-      const elapsedSeconds = Math.floor((Date.now() - startTimeRef.current) / 1000)
-      if (elapsedSeconds > 0) {
-        apiClient
-          .post(`/api/progress/lesson/${lessonId}/complete`, {
-            time_spent_seconds: elapsedSeconds,
-          })
-          .catch(() => {})
-      }
-    }
-  }, [activeLesson?.id])
-
-  const toggleModule = async (modId) => {
-    const isOpening = !openModuleIds.has(modId)
-    setOpenModuleIds((prev) => {
+  const toggleExpandLesson = (lessonId) => {
+    setExpandedLessonIds((prev) => {
       const next = new Set(prev)
-      if (next.has(modId)) next.delete(modId)
-      else next.add(modId)
+      if (next.has(lessonId)) next.delete(lessonId)
+      else next.add(lessonId)
       return next
     })
-
-    if (isOpening) {
-      try {
-        const res = await apiClient.get(`/api/modules/${modId}`)
-        const modDetail = res.data?.data
-        if (modDetail?.lessons) {
-          setCompletedLessonIds((prev) => {
-            const next = new Set(prev)
-            for (const les of modDetail.lessons) {
-              if (les.is_completed) next.add(les.id)
-            }
-            return next
-          })
-        }
-      } catch (err) {
-        console.error('Failed to load module detail:', err)
-      }
-    }
   }
 
-  const refreshModuleProgress = useCallback(async (moduleId) => {
+  const refreshModuleProgress = useCallback(async () => {
     try {
       const res = await apiClient.get(`/api/progress/course/${id}`)
       const progData = res.data?.data
@@ -1044,22 +840,26 @@ export default function CourseDetail() {
         }
         setModuleProgress(progMap)
       }
-    } catch (_) {
-      console.error('Failed to refresh module progress after lesson completion:', _)
-    }
+    } catch (_) {}
   }, [id])
 
-  const handleMarkComplete = async () => {
-    if (!activeLesson) return
+  const handleMarkComplete = async (lessonId, moduleId) => {
     setCompleting(true)
     try {
       const elapsedSeconds = Math.floor((Date.now() - startTimeRef.current) / 1000) || 30
       startTimeRef.current = Date.now()
-      await apiClient.post(`/api/progress/lesson/${activeLesson.id}/complete`, {
+      await apiClient.post(`/api/progress/lesson/${lessonId}/complete`, {
         time_spent_seconds: elapsedSeconds,
       })
-      setCompletedLessonIds((prev) => new Set([...prev, activeLesson.id]))
-      refreshModuleProgress(activeLesson.module_id)
+      setCompletedLessonIds((prev) => new Set([...prev, lessonId]))
+      refreshModuleProgress()
+
+      // Auto-expand next lesson in sequence
+      const currIdx = flatLessons.findIndex((l) => l.id === lessonId)
+      if (currIdx >= 0 && currIdx < flatLessons.length - 1) {
+        const nextLesson = flatLessons[currIdx + 1]
+        setExpandedLessonIds((prev) => new Set([...prev, nextLesson.id]))
+      }
     } catch (err) {
       console.error('Failed to mark lesson complete:', err)
     } finally {
@@ -1067,27 +867,24 @@ export default function CourseDetail() {
     }
   }
 
-  const handleQuizComplete = useCallback(() => {
-    if (!activeLesson) return
-    setCompletedLessonIds((prev) => new Set([...prev, activeLesson.id]))
+  const handleQuizComplete = useCallback((lessonId, quizResult) => {
+    setCompletedLessonIds((prev) => new Set([...prev, lessonId]))
     const elapsedSeconds = Math.floor((Date.now() - startTimeRef.current) / 1000) || 0
     startTimeRef.current = Date.now()
     apiClient
-      .post(`/api/progress/lesson/${activeLesson.id}/complete`, {
+      .post(`/api/progress/lesson/${lessonId}/complete`, {
         time_spent_seconds: elapsedSeconds,
       })
-      .then(() => refreshModuleProgress(activeLesson.module_id))
-      .catch(() => refreshModuleProgress(activeLesson.module_id))
-  }, [activeLesson, refreshModuleProgress])
+      .then(() => refreshModuleProgress())
+      .catch(() => refreshModuleProgress())
+  }, [refreshModuleProgress])
 
   if (loading) {
     return (
-      <div className="space-y-6">
+      <div className="max-w-4xl mx-auto space-y-6">
         <Skeleton shape="card" className="h-16" />
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <Skeleton shape="card" className="h-96" />
-          <Skeleton shape="card" className="lg:col-span-2 h-96" />
-        </div>
+        <Skeleton shape="card" className="h-48" />
+        <Skeleton shape="card" className="h-64" />
       </div>
     )
   }
@@ -1112,9 +909,10 @@ export default function CourseDetail() {
     )
   }
 
-  const modules = course.modules || []
+  const modules = [...(course.modules || [])].sort(
+    (a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)
+  )
 
-  // Overall course completion %
   const overallPct = modules.length
     ? Math.round(
         modules.reduce((sum, mod) => sum + (moduleProgress[mod.id]?.completion_percent || 0), 0) /
@@ -1123,63 +921,130 @@ export default function CourseDetail() {
     : 0
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <Link
-          to="/employee/courses"
-          className="inline-flex items-center gap-2 text-xs font-bold text-ink/70 hover:text-ink"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to My Courses
-        </Link>
-      </div>
-
-      <div className="bg-white border border-black/10 rounded-2xl p-6 shadow-sm">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 className="font-display font-bold text-2xl text-ink">{course.title}</h2>
-            <p className="text-xs text-ink/70 mt-1">
-              {course.description || 'Complete all modules and lessons to master this course.'}
+    <div className="min-h-screen bg-[#FBFBFB] -mt-6 -mx-6 text-ink">
+      {/* ─── STICKY TOP VIEWPORT PROGRESS BAR (Pinnned to top of screen) ─────────── */}
+      <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-black/10 shadow-xs px-6 py-3.5 flex items-center justify-between transition-all">
+        <div className="flex items-center gap-4 min-w-0">
+          <Link
+            to="/employee/courses"
+            className="p-2 rounded-xl bg-black/5 hover:bg-black/10 text-ink/70 hover:text-ink transition-colors shrink-0"
+            title="Back to My Courses"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+          <div className="min-w-0">
+            <h2 className="font-bold text-sm text-ink truncate">{course.title}</h2>
+            <p className="text-[11px] text-ink/60 truncate font-medium">
+              Continuous Training & Simulation Player
             </p>
           </div>
-          {/* Course-level progress bar */}
-          <div className="shrink-0 text-right min-w-[100px]">
-            <p className="text-[11px] font-bold text-ink/50 mb-1">{overallPct}% complete</p>
-            <div className="h-1.5 w-24 bg-black/10 rounded-full overflow-hidden">
+        </div>
+
+        {/* Live Course Completion Progress */}
+        <div className="flex items-center gap-4 shrink-0">
+          <div className="text-right">
+            <span className="text-xs font-bold text-ink">{overallPct}% Complete</span>
+            <div className="w-28 h-2 bg-black/10 rounded-full overflow-hidden mt-1">
               <motion.div
                 className="h-full bg-sage rounded-full"
                 initial={{ width: 0 }}
                 animate={{ width: `${overallPct}%` }}
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.4 }}
               />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Main two-panel layout shell */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <LessonSidebar
-          modules={modules}
-          openModuleIds={openModuleIds}
-          toggleModule={toggleModule}
-          completedLessonIds={completedLessonIds}
-          moduleProgress={moduleProgress}
-          activeLesson={activeLesson}
-          setActiveLesson={setActiveLesson}
-        />
+      {/* ─── MAIN CONTINUOUS SCROLL CONTENT CONTAINER ─────────────────────────── */}
+      <div className="max-w-4xl mx-auto px-6 py-8 space-y-10">
+        {/* Course Header Hero Banner */}
+        <div className="bg-white border border-black/10 rounded-2xl p-6 shadow-sm">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="px-2.5 py-0.5 bg-coral/10 text-coral font-bold text-[10px] uppercase tracking-wider rounded-md">
+                  Security Curriculum
+                </span>
+              </div>
+              <h1 className="font-display font-bold text-2xl text-ink">{course.title}</h1>
+              <p className="text-xs text-ink/70 mt-1 leading-relaxed">
+                {course.description || 'Master key cybersecurity concepts through continuous hands-on lessons and realistic simulation challenges.'}
+              </p>
+            </div>
+          </div>
+        </div>
 
-        <LessonContentViewer
-          activeLesson={activeLesson}
-          activeModule={activeModule}
-          completedLessonIds={completedLessonIds}
-          userId={userId}
-          handleQuizComplete={handleQuizComplete}
-          handleMarkComplete={handleMarkComplete}
-          completing={completing}
-          flatLessons={flatLessons}
-          onNavigate={handleNavigate}
-        />
+        {/* Modules & Accordion Lessons Continuous Scroll Feed */}
+        <div className="space-y-8">
+          {modules.map((module, mIdx) => {
+            const isSimulation = module.module_type === 'simulation'
+            const lessons = [...(module.lessons || [])].sort(
+              (a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)
+            )
+            const modPct = Math.round(moduleProgress[module.id]?.completion_percent || 0)
+
+            return (
+              <div key={module.id} className="space-y-4">
+                {/* Module Header Bar */}
+                <div className="flex items-center justify-between pb-2 border-b border-black/10">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-coral">
+                      Module {mIdx + 1}
+                    </span>
+                    {isSimulation && (
+                      <span className="px-2 py-0.5 bg-coral/10 text-coral font-bold text-[10px] uppercase tracking-wider rounded-md flex items-center gap-1">
+                        <ShieldAlert className="w-3 h-3" /> Simulation
+                      </span>
+                    )}
+                    <h3 className="font-bold text-lg text-ink">{module.title}</h3>
+                  </div>
+                  <span className="text-xs font-bold text-ink/60 bg-white border border-black/10 px-3 py-1 rounded-full">
+                    {modPct}% Complete
+                  </span>
+                </div>
+
+                {/* Lessons Accordion Stack */}
+                <div className="space-y-4">
+                  {lessons.length === 0 ? (
+                    <div className="p-4 bg-white border border-black/10 rounded-2xl text-xs text-ink/50 text-center">
+                      No lessons authored for this module yet.
+                    </div>
+                  ) : (
+                    lessons.map((lesson) => {
+                      const globalIdx = flatLessons.findIndex((l) => l.id === lesson.id)
+                      const isFirstOverall = globalIdx === 0
+                      const prevLesson = globalIdx > 0 ? flatLessons[globalIdx - 1] : null
+                      const prevLessonDone = prevLesson ? completedLessonIds.has(prevLesson.id) : true
+
+                      // Sequential locking logic
+                      const isLocked = !isFirstOverall && !prevLessonDone
+                      const isCompleted = completedLessonIds.has(lesson.id)
+                      const isExpanded = expandedLessonIds.has(lesson.id)
+
+                      return (
+                        <LessonAccordionCard
+                          key={lesson.id}
+                          lesson={lesson}
+                          lessonIndex={globalIdx >= 0 ? globalIdx : 0}
+                          module={module}
+                          isCompleted={isCompleted}
+                          isLocked={isLocked}
+                          isExpanded={isExpanded}
+                          onToggleExpand={toggleExpandLesson}
+                          userId={userId}
+                          onMarkComplete={handleMarkComplete}
+                          onQuizComplete={handleQuizComplete}
+                          completing={completing}
+                        />
+                      )
+                    })
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
       </div>
     </div>
   )
