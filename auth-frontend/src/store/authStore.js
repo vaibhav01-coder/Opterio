@@ -171,28 +171,29 @@ export const useAuthStore = create(
         lastPortal: state.lastPortal,
         refresh_token: state.refresh_token,
       }),
-      onRehydrateStorage: () => async (state, error) => {
-        // Defer all store access to the next microtask to avoid the TDZ
-        // (useAuthStore is not yet assigned when this callback fires during create())
-        const getStore = () => useAuthStore
+      onRehydrateStorage: () => (state, error) => {
+        // Defer execution to macrotask so useAuthStore is fully initialized before access
+        setTimeout(async () => {
+          if (typeof useAuthStore === 'undefined' || !useAuthStore) return
 
-        if (error || !state || !state.token) {
-          getStore().setState({ isHydrating: false, hydrateError: null })
-          return
-        }
-
-        try {
-          const res = await apiClient.get('/auth/me')
-          getStore().setState({ user: res.data, isHydrating: false, hydrateError: null })
-        } catch (err) {
-          if (err?.isNetworkError) {
-            getStore().setState({ isHydrating: false, hydrateError: 'network' })
-          } else {
-            getStore().getState().logout()
+          if (error || !state || !state.token) {
+            useAuthStore.setState({ isHydrating: false, hydrateError: null })
+            return
           }
-        } finally {
-          getStore().setState({ isHydrating: false })
-        }
+
+          try {
+            const res = await apiClient.get('/auth/me')
+            useAuthStore.setState({ user: res.data, isHydrating: false, hydrateError: null })
+          } catch (err) {
+            if (err?.isNetworkError) {
+              useAuthStore.setState({ isHydrating: false, hydrateError: 'network' })
+            } else {
+              useAuthStore.getState().logout()
+            }
+          } finally {
+            useAuthStore.setState({ isHydrating: false })
+          }
+        }, 0)
       },
     }
   )
