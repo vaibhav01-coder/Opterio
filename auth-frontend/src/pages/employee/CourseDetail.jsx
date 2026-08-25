@@ -754,17 +754,7 @@ export default function CourseDetail() {
       setCourse(courseData)
 
       const completedSet = new Set()
-      if (courseData?.modules) {
-        for (const mod of courseData.modules) {
-          for (const les of mod.lessons || []) {
-            if (les.is_completed) completedSet.add(les.id)
-          }
-        }
-      }
-      setCompletedLessonIds(completedSet)
-
-      // Auto-expand first incomplete lesson, or fallback to first lesson overall
-      let firstIncompleteId = null
+      const allLessons = []
       if (courseData?.modules) {
         const sortedMods = [...courseData.modules].sort(
           (a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)
@@ -774,21 +764,28 @@ export default function CourseDetail() {
             (a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)
           )
           for (const les of sortedLes) {
-            if (!completedSet.has(les.id)) {
-              firstIncompleteId = les.id
-              break
-            }
+            allLessons.push({ ...les, module_id: mod.id })
+            if (les.is_completed) completedSet.add(les.id)
           }
-          if (firstIncompleteId) break
+        }
+      }
+      setCompletedLessonIds(completedSet)
+
+      // Auto-expand first incomplete lesson, or fallback to first overall lesson
+      let autoExpandId = null
+      for (const les of allLessons) {
+        if (!completedSet.has(les.id)) {
+          autoExpandId = les.id
+          break
         }
       }
 
-      if (!firstIncompleteId && flatLessons[0]) {
-        firstIncompleteId = flatLessons[0].id
+      if (!autoExpandId && allLessons[0]) {
+        autoExpandId = allLessons[0].id
       }
 
-      if (firstIncompleteId) {
-        setExpandedLessonIds(new Set([firstIncompleteId]))
+      if (autoExpandId) {
+        setExpandedLessonIds(new Set([autoExpandId]))
       }
 
       // Build module progress map
@@ -809,7 +806,7 @@ export default function CourseDetail() {
       setError(err.response?.data?.detail || err.message || 'Failed to load course details')
       setLoading(false)
     }
-  }, [id, flatLessons])
+  }, [id])
 
   useEffect(() => {
     const controller = new AbortController()
