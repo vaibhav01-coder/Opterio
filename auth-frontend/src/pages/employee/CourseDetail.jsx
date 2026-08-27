@@ -20,6 +20,7 @@ import {
   ShieldAlert,
   AlertTriangle,
   Sparkles,
+  Circle,
 } from 'lucide-react'
 import apiClient from '../../api/client'
 import { parseApiError } from '../../utils/parseApiError'
@@ -972,6 +973,154 @@ export default function CourseDetail() {
           </div>
         </div>
 
+        {/* ─── TAKE U FORWARD / DSA SHEET STYLE MODULE OVERVIEW LIST ─────────── */}
+        <div className="bg-white border border-black/10 rounded-2xl p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-black/10">
+            <div>
+              <h3 className="font-display font-bold text-lg text-ink flex items-center gap-2">
+                Course Modules Overview
+              </h3>
+              <p className="text-xs text-ink/60 mt-0.5">
+                Curriculum breakdown. Select any module to jump directly to its lessons.
+              </p>
+            </div>
+            <span className="text-xs font-bold text-ink/70 bg-black/5 border border-black/10 px-3 py-1 rounded-full">
+              {modules.length} {modules.length === 1 ? 'Module' : 'Modules'}
+            </span>
+          </div>
+
+          <div className="divide-y divide-black/5 border border-black/10 rounded-xl overflow-hidden bg-white">
+            {modules.map((mod, mIdx) => {
+              const modPct = Math.round(moduleProgress[mod.id]?.completion_percent || 0)
+              const isComplete = modPct >= 100
+              const isStarted = modPct > 0
+              const isSimulation = mod.module_type === 'simulation'
+              const lessons = mod.lessons || []
+              const lessonsCount = lessons.length
+
+              // Sequential module locking:
+              // Module is locked if mIdx > 0 and previous module's completion percentage is < 100
+              const prevMod = mIdx > 0 ? modules[mIdx - 1] : null
+              const prevModPct = prevMod ? Math.round(moduleProgress[prevMod.id]?.completion_percent || 0) : 100
+              const isModLocked = mIdx > 0 && prevModPct < 100
+
+              // Difficulty pill styling
+              const diff = (mod.difficulty || 'beginner').toLowerCase()
+              let diffBadgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              if (diff === 'intermediate') diffBadgeClass = 'bg-amber-50 text-amber-700 border-amber-200'
+              if (diff === 'advanced') diffBadgeClass = 'bg-rose-50 text-rose-700 border-rose-200'
+
+              const handleRowClick = () => {
+                if (isModLocked) return
+                if (lessonsCount > 0) {
+                  const targetLesson = lessons.find((l) => !completedLessonIds.has(l.id)) || lessons[0]
+                  if (targetLesson && !expandedLessonIds.has(targetLesson.id)) {
+                    setExpandedLessonIds((prev) => new Set([...prev, targetLesson.id]))
+                  }
+                }
+                setTimeout(() => {
+                  const el = document.getElementById(`module-${mod.id}`)
+                  if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }
+                }, 50)
+              }
+
+              return (
+                <div
+                  key={mod.id}
+                  onClick={handleRowClick}
+                  className={`p-4 flex items-center justify-between gap-4 transition-colors ${
+                    isModLocked
+                      ? 'bg-black/[0.02] opacity-60 cursor-not-allowed'
+                      : 'hover:bg-black/[0.02] cursor-pointer bg-white'
+                  }`}
+                >
+                  {/* Left: Status Icon & Details */}
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    {/* Status Indicator Circle */}
+                    <div className="shrink-0">
+                      {isModLocked ? (
+                        <div className="w-6 h-6 rounded-full bg-black/5 flex items-center justify-center text-ink/40">
+                          <Lock className="w-3.5 h-3.5" />
+                        </div>
+                      ) : isComplete ? (
+                        <div className="w-6 h-6 rounded-full bg-sage/20 text-sage flex items-center justify-center border border-sage/40">
+                          <CheckCircle2 className="w-4 h-4 text-sage" />
+                        </div>
+                      ) : isStarted ? (
+                        <div className="w-6 h-6 rounded-full bg-coral/10 text-coral flex items-center justify-center border border-coral/40">
+                          <Clock className="w-3.5 h-3.5 text-coral animate-pulse" />
+                        </div>
+                      ) : (
+                        <div className="w-6 h-6 rounded-full border-2 border-black/20 bg-white" />
+                      )}
+                    </div>
+
+                    {/* Module Title & Metadata Badges */}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap mb-1">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-ink/40">
+                          Module {mIdx + 1}
+                        </span>
+
+                        {/* Difficulty Tag */}
+                        <span className={`text-[10px] font-bold capitalize px-2 py-0.5 rounded-md border ${diffBadgeClass}`}>
+                          {diff}
+                        </span>
+
+                        {/* Simulation Badge */}
+                        {isSimulation && (
+                          <span className="text-[10px] font-bold text-coral bg-coral/10 border border-coral/20 px-2 py-0.5 rounded-md flex items-center gap-1">
+                            <ShieldAlert className="w-3 h-3 shrink-0" />
+                            Simulation
+                          </span>
+                        )}
+                      </div>
+
+                      <h4 className={`font-bold text-sm line-clamp-1 ${isModLocked ? 'text-ink/50' : 'text-ink'}`}>
+                        {mod.title}
+                      </h4>
+                    </div>
+                  </div>
+
+                  {/* Right: Lesson Count & Action Button */}
+                  <div className="flex items-center gap-4 shrink-0">
+                    <div className="text-right hidden sm:block">
+                      <span className="text-xs font-bold text-ink/70 block">
+                        {lessonsCount} {lessonsCount === 1 ? 'lesson' : 'lessons'}
+                      </span>
+                      <span className="text-[11px] font-semibold text-ink/40">
+                        {isModLocked ? 'Locked' : `${modPct}% complete`}
+                      </span>
+                    </div>
+
+                    <div className="shrink-0 flex items-center gap-1">
+                      {isModLocked ? (
+                        <span className="text-ink/40 text-[11px] font-semibold bg-black/5 px-2.5 py-1 rounded-lg flex items-center gap-1">
+                          <Lock className="w-3 h-3" /> Locked
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            handleRowClick()
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-black/5 hover:bg-coral/10 hover:text-coral text-ink/80 flex items-center gap-1 transition-colors text-xs font-bold"
+                        >
+                          {isComplete ? 'Review' : isStarted ? 'Continue' : 'Start'}
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
         {/* Modules & Accordion Lessons Continuous Scroll Feed */}
         <div className="space-y-8">
           {modules.map((module, mIdx) => {
@@ -982,7 +1131,7 @@ export default function CourseDetail() {
             const modPct = Math.round(moduleProgress[module.id]?.completion_percent || 0)
 
             return (
-              <div key={module.id} className="space-y-4">
+              <div key={module.id} id={`module-${module.id}`} className="space-y-4 pt-4">
                 {/* Module Header Bar */}
                 <div className="flex items-center justify-between pb-2 border-b border-black/10">
                   <div className="flex items-center gap-2">
