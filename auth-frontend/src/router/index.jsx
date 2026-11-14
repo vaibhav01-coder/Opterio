@@ -75,7 +75,6 @@ function LoadingFallback({ label = 'Loading section...' }) {
 const employeeNavItems = [
   { label: 'Overview', path: '/employee', icon: LayoutDashboard },
   { label: 'My Courses', path: '/employee/courses', icon: BookOpen },
-  { label: 'Simulations', path: '/employee/simulations', icon: Target },
   { label: 'My Score', path: '/employee/score', icon: Shield },
   { label: 'Sentinel AI', path: '/employee/chatbot', icon: Bot },
   { label: 'Settings', path: '/employee/settings', icon: Settings },

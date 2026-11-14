@@ -1,14 +1,13 @@
 import { NavLink, Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  BookOpen, BarChart2, Target, Settings, LogOut, Shield, Bot
+  BookOpen, BarChart2, Settings, LogOut, Shield, Bot
 } from 'lucide-react'
 import { useAuthStore } from '../store/authStore'
 
 const NAV_ITEMS = [
   { to: '/employee', label: 'Overview', icon: BarChart2, end: true },
   { to: '/employee/courses', label: 'My Courses', icon: BookOpen },
-  { to: '/employee/simulations', label: 'Simulations', icon: Target },
   { to: '/employee/score', label: 'My Score', icon: Shield },
   { to: '/employee/assistant', label: 'Sentinel AI', icon: Bot },
   { to: '/employee/settings', label: 'Settings', icon: Settings },
