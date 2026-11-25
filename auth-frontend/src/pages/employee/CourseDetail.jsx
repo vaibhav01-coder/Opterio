@@ -912,9 +912,12 @@ export default function CourseDetail() {
   )
 
   const overallPct = modules.length
-    ? Math.round(
-        modules.reduce((sum, mod) => sum + (moduleProgress[mod.id]?.completion_percent || 0), 0) /
-          modules.length
+    ? Math.min(
+        100,
+        Math.round(
+          modules.reduce((sum, mod) => sum + (moduleProgress[mod.id]?.completion_percent || 0), 0) /
+            modules.length
+        )
       )
     : 0
 
@@ -991,7 +994,7 @@ export default function CourseDetail() {
 
           <div className="divide-y divide-black/5 border border-black/10 rounded-xl overflow-hidden bg-white">
             {modules.map((mod, mIdx) => {
-              const modPct = Math.round(moduleProgress[mod.id]?.completion_percent || 0)
+              const modPct = Math.min(100, Math.round(moduleProgress[mod.id]?.completion_percent || 0))
               const isComplete = modPct >= 100
               const isStarted = modPct > 0
               const isSimulation = mod.module_type === 'simulation'
@@ -1128,7 +1131,7 @@ export default function CourseDetail() {
             const lessons = [...(module.lessons || [])].sort(
               (a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)
             )
-            const modPct = Math.round(moduleProgress[module.id]?.completion_percent || 0)
+            const modPct = Math.min(100, Math.round(moduleProgress[module.id]?.completion_percent || 0))
 
             return (
               <div key={module.id} id={`module-${module.id}`} className="space-y-4 pt-4">

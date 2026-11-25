@@ -79,7 +79,7 @@ export default function EmployeeOverview() {
   const modules = progress?.modules || []
   const totalModules = modules.length
   const completedModules = modules.filter((m) => m.completed).length
-  const overallPct = Math.round(progress?.overall_completion_percent ?? (totalModules ? (completedModules / totalModules) * 100 : 0))
+  const overallPct = Math.min(100, Math.round(progress?.overall_completion_percent ?? (totalModules ? (completedModules / totalModules) * 100 : 0)))
 
   // Build chart data
   const chartData = [...historyItems]

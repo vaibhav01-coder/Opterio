@@ -70,7 +70,7 @@ export default function Courses() {
       progResults.forEach((r, idx) => {
         if (r.status === 'fulfilled') {
           const cId = courseList[idx].id
-          map[cId] = r.value.data?.data?.overall_completion_percent || 0
+          map[cId] = Math.min(100, r.value.data?.data?.overall_completion_percent || 0)
         }
       })
       setProgressMap(map)

@@ -153,7 +153,7 @@ export default function AdminLogin() {
               type="button"
               onClick={() => {
                 setValue('email', 'admin@acme.com', { shouldValidate: true })
-                setValue('password', 'Admin@123', { shouldValidate: true })
+                setValue('password', 'Admin123!', { shouldValidate: true })
                 clearErrors()
               }}
               className="py-2 px-3 bg-white border border-black/15 text-ink font-bold text-xs rounded-lg hover:bg-black/5 transition-colors text-center"

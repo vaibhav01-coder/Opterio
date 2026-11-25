@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import Course, Lesson, Module, User
@@ -87,18 +88,19 @@ def _recalc_module_progress(
         db.query(Lesson).filter(Lesson.module_id == module_id).count()
     )
     completed_lessons = (
-        db.query(UserLessonProgress)
+        db.query(UserLessonProgress.lesson_id)
         .join(Lesson, UserLessonProgress.lesson_id == Lesson.id)
         .filter(
             UserLessonProgress.user_id == user_id,
             Lesson.module_id == module_id,
             UserLessonProgress.completed_at.isnot(None),
         )
+        .distinct()
         .count()
     )
 
     completion_percent = (
-        (completed_lessons / total_lessons * 100) if total_lessons > 0 else 0.0
+        min(100.0, completed_lessons / total_lessons * 100) if total_lessons > 0 else 0.0
     )
     is_complete = completed_lessons == total_lessons and total_lessons > 0
 
@@ -170,7 +172,7 @@ def complete_lesson(
     # Multi-tenant org-isolation check (super_admin bypasses)
     _assert_lesson_org_access(lesson, current_user, db)
 
-    # Upsert user_lesson_progress
+    # Upsert user_lesson_progress (idempotent & race-safe with unique constraint)
     ulp = (
         db.query(UserLessonProgress)
         .filter(
@@ -188,12 +190,30 @@ def complete_lesson(
             time_spent_seconds=body.time_spent_seconds or 0,
         )
         db.add(ulp)
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            ulp = (
+                db.query(UserLessonProgress)
+                .filter(
+                    UserLessonProgress.user_id == current_user.id,
+                    UserLessonProgress.lesson_id == lesson_id,
+                )
+                .first()
+            )
+            if ulp is not None:
+                if ulp.completed_at is None:
+                    ulp.completed_at = now
+                if body.time_spent_seconds is not None:
+                    ulp.time_spent_seconds = (ulp.time_spent_seconds or 0) + body.time_spent_seconds
+                db.commit()
     else:
-        ulp.completed_at = now
+        if ulp.completed_at is None:
+            ulp.completed_at = now
         if body.time_spent_seconds is not None:
             ulp.time_spent_seconds = (ulp.time_spent_seconds or 0) + body.time_spent_seconds
-
-    db.commit()
+        db.commit()
 
     # Recalculate parent module progress
     module_progress = _recalc_module_progress(current_user.id, lesson.module_id, db)
