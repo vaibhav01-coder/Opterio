@@ -89,9 +89,9 @@ Output (summary of top-level & key subdirs):
 | `test_simulation_player_flow.py` | `backend/tests/test_simulation_player_flow.py` | Step d (Scripts & tests) | done |
 | `test_wizard_creation_and_rollback.py` | `backend/tests/test_wizard_creation_and_rollback.py` | Step d (Scripts & tests) | done |
 | `verify_continuous_player.py` | `backend/tests/verify_continuous_player.py` | Step d (Scripts & tests) | done |
-| `auth-frontend/Opterio_Master_Frontend_Prompt_Hybrid.docx.txt` | `docs/notes/master-frontend-prompt-hybrid.txt` | Step e (Docs & notes) | approved |
-| `auth-frontend/Opterio_Master_Frontend_Prompt_v2.docx.txt` | `docs/notes/master-frontend-prompt-v2.txt` | Step e (Docs & notes) | approved |
-| *(new)* | `docs/architecture.md` | Step e (Docs & notes) | approved |
+| `auth-frontend/Opterio_Master_Frontend_Prompt_Hybrid.docx.txt` | `docs/notes/master-frontend-prompt-hybrid.txt` | Step e (Docs & notes) | done |
+| `auth-frontend/Opterio_Master_Frontend_Prompt_v2.docx.txt` | `docs/notes/master-frontend-prompt-v2.txt` | Step e (Docs & notes) | done |
+| *(new)* | `docs/architecture.md` | Step e (Docs & notes) | done |
 | `frontend/src/theme.css` | `frontend/src/styles/theme.css` | Step f (Frontend styles) | approved |
 | `frontend/src/index.css` | `frontend/src/styles/index.css` | Step f (Frontend styles) | approved |
 | `frontend/src/components.css` | `frontend/src/styles/components.css` | Step f (Frontend styles) | approved |
@@ -168,4 +168,16 @@ Output (summary of top-level & key subdirs):
   ```text
   All scripts and tests imported cleanly!
   26 passed, 10 warnings in 2.44s
+  ```
+
+### 2026-12-10T11:32:09+05:30 — Step e: Move Prompt Notes to `docs/notes/` and Add `docs/architecture.md`
+- Ran `git mv` on both `Opterio_Master_Frontend_Prompt_*.docx.txt` files into `docs/notes/` without double extensions.
+- Created `docs/architecture.md`.
+- Files moved/renamed: `2` files moved/renamed, `1` file added.
+- Check: `ls -la docs/ docs/notes/`
+  ```text
+  docs/architecture.md
+  docs/RESTRUCTURE_LOG.md
+  docs/notes/master-frontend-prompt-hybrid.txt
+  docs/notes/master-frontend-prompt-v2.txt
   ```
