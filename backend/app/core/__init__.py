@@ -1,8 +1,9 @@
 import os
 import secrets
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from dotenv import load_dotenv
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parent.parent.parent / ".env")
 from fastapi import HTTPException, status
 from jose import JWTError, jwt
 from passlib.context import CryptContext

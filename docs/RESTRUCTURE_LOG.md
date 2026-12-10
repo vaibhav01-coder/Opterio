@@ -75,9 +75,9 @@ Output (summary of top-level & key subdirs):
 | :--- | :--- | :--- | :--- |
 | `auth-frontend/` | `frontend/` | Step b (Frontend root) | done |
 | *(new)* | `frontend/.env.example` | Step b (Frontend root) | done |
-| `app/` | `backend/app/` | Step c (Backend root) | approved |
-| `requirements.txt` | `backend/requirements.txt` | Step c (Backend root) | approved |
-| *(new)* | `backend/.env.example` | Step c (Backend root) | approved |
+| `app/` | `backend/app/` | Step c (Backend root) | done |
+| `requirements.txt` | `backend/requirements.txt` | Step c (Backend root) | done |
+| *(new)* | `backend/.env.example` | Step c (Backend root) | done |
 | `create_tables.py` | `backend/scripts/create_tables.py` | Step d (Scripts & tests) | approved |
 | `migrate_data.py` | `backend/scripts/migrate_data.py` | Step d (Scripts & tests) | approved |
 | `migrate_module_type.py` | `backend/scripts/migrate_module_type.py` | Step d (Scripts & tests) | approved |
@@ -148,4 +148,15 @@ Output (summary of top-level & key subdirs):
   ```text
   ✓ 3188 modules transformed.
   ✓ built in 2.18s
+  ```
+
+### 2026-12-10T11:29:27+05:30 — Step c: Move Backend into `backend/`
+- Ran `git mv app backend/app` and `git mv requirements.txt backend/requirements.txt`.
+- Moved local `.env` to `backend/.env` (untracked) and added `backend/.env.example` with placeholders.
+- Anchored `load_dotenv(Path(__file__).resolve()...)` in `backend/app/database.py`, `backend/app/core/__init__.py`, and `backend/app/services/email_service.py` to resolve `backend/.env` regardless of working directory.
+- Files moved/renamed: `1` folder (`app/` -> `backend/app/`), `1` file (`requirements.txt` -> `backend/requirements.txt`), `1` file added (`backend/.env.example`).
+- Check:
+  ```text
+  cd backend && ../.venv/bin/python -c "from app.main import app; print('ok')" -> ok
+  uvicorn app.main:app (stopped after check) -> GET /docs status: 200
   ```
