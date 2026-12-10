@@ -73,8 +73,8 @@ Output (summary of top-level & key subdirs):
 ### REQUIRED Moves & Renames
 | Old Path | New Path | Group | Status |
 | :--- | :--- | :--- | :--- |
-| `auth-frontend/` | `frontend/` | Step b (Frontend root) | approved |
-| *(new)* | `frontend/.env.example` | Step b (Frontend root) | approved |
+| `auth-frontend/` | `frontend/` | Step b (Frontend root) | done |
+| *(new)* | `frontend/.env.example` | Step b (Frontend root) | done |
 | `app/` | `backend/app/` | Step c (Backend root) | approved |
 | `requirements.txt` | `backend/requirements.txt` | Step c (Backend root) | approved |
 | *(new)* | `backend/.env.example` | Step c (Backend root) | approved |
@@ -138,4 +138,14 @@ Output (summary of top-level & key subdirs):
   ```text
   M .gitignore
   M docs/RESTRUCTURE_LOG.md
+  ```
+
+### 2026-12-10T11:25:51+05:30 — Step b: Rename `auth-frontend/` -> `frontend/`
+- Ran `git mv auth-frontend frontend`.
+- Added `frontend/.env.example` with `VITE_API_URL=http://127.0.0.1:8000`.
+- Files moved/renamed: `1` folder (`auth-frontend/` -> `frontend/`), `1` file added (`frontend/.env.example`).
+- Check: `cd frontend && npm run build`
+  ```text
+  ✓ 3188 modules transformed.
+  ✓ built in 2.18s
   ```
