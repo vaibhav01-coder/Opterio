@@ -35,17 +35,28 @@ export default function RiskDonut({ score = 0, level = 'low', size = 160 }) {
             animationDuration={800}
           >
             <Cell fill={colors.stroke} />
-            <Cell fill="var(--color-border)" />
+            <Cell fill="#E5E7EB" />
           </Pie>
         </PieChart>
       </ResponsiveContainer>
-      <div className="donut-center">
+      <div
+        className="donut-center"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          pointerEvents: 'none',
+        }}
+      >
         <motion.span
           initial={{ opacity: 0, scale: 0.7 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3 }}
           style={{
-            fontSize: size * 0.18,
+            fontSize: size * 0.2,
             fontWeight: 800,
             fontFamily: 'var(--font-display)',
             color: colors.stroke,
@@ -54,7 +65,7 @@ export default function RiskDonut({ score = 0, level = 'low', size = 160 }) {
         >
           {Math.round(clampedScore)}
         </motion.span>
-        <span style={{ fontSize: size * 0.08, color: 'var(--color-muted)', marginTop: 4 }}>
+        <span style={{ fontSize: Math.max(11, size * 0.085), fontWeight: 600, color: '#6B7280', marginTop: 4 }}>
           {colors.label}
         </span>
       </div>

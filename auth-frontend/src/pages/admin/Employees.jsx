@@ -50,8 +50,14 @@ export default function Employees({ readOnly = false, targetOrgId = null }) {
         apiClient.get(`/orgs/${orgId}/users`, { signal }),
       ])
       if (scoringRes.status === 'fulfilled') setScoringSummary(scoringRes.value.data?.data)
-      if (progressRes.status === 'fulfilled') setProgressSummary(progressRes.value.data?.data || [])
-      if (orgUsersRes.status === 'fulfilled') setOrgUsers(orgUsersRes.value.data || [])
+      if (progressRes.status === 'fulfilled') {
+        const d = progressRes.value.data?.data
+        setProgressSummary(Array.isArray(d) ? d : (d?.employees || []))
+      }
+      if (orgUsersRes.status === 'fulfilled') {
+        const u = orgUsersRes.value.data
+        setOrgUsers(Array.isArray(u) ? u : (u?.data || []))
+      }
       setLoading(false)
     } catch (err) {
       if (err.name === 'CanceledError' || err.code === 'ERR_CANCELED') return
@@ -94,7 +100,8 @@ export default function Employees({ readOnly = false, targetOrgId = null }) {
 
   // Filter & Sort Logic for Progress Tab
   const filteredProgressEmployees = useMemo(() => {
-    return (progressSummary || []).filter((emp) => {
+    const list = Array.isArray(progressSummary) ? progressSummary : []
+    return list.filter((emp) => {
       if (debouncedSearch) {
         const query = debouncedSearch.toLowerCase()
         return emp.email?.toLowerCase().includes(query)

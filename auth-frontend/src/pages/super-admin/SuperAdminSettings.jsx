@@ -12,35 +12,37 @@ const TABS = [
 
 function GeneralTab() {
   return (
-    <div style={{ maxWidth: 520 }}>
-      <div className="surface-card" style={{ marginBottom: 16 }}>
-        <p className="surface-card__eyebrow">Platform Configuration</p>
-        <div className="form-field">
-          <label>Platform Name</label>
-          <input className="form-input" defaultValue="Opterio" />
+    <div style={{ maxWidth: 540 }} className="space-y-4">
+      <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-white">
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-white/60 mb-4">Platform Configuration</p>
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-[#CBD5E1] mb-1.5">Platform Name</label>
+            <input className="w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white/40" defaultValue="Opterio" />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-[#CBD5E1] mb-1.5">Support Email</label>
+            <input className="w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white/40" type="email" defaultValue="support@opterio.io" />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-[#CBD5E1] mb-1.5">Default Session Timeout (minutes)</label>
+            <input className="w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white/40" type="number" defaultValue={60} min={15} max={480} />
+          </div>
+          <button type="button" className="btn-primary px-5 py-2.5 text-xs font-bold rounded-xl">Save Changes</button>
         </div>
-        <div className="form-field">
-          <label>Support Email</label>
-          <input className="form-input" type="email" defaultValue="support@opterio.io" />
-        </div>
-        <div className="form-field">
-          <label>Default Session Timeout (minutes)</label>
-          <input className="form-input" type="number" defaultValue={60} min={15} max={480} />
-        </div>
-        <button className="btn-ui btn-ui--primary btn-ui--md" style={{ marginTop: 8 }}>Save Changes</button>
       </div>
 
-      <div className="surface-card">
-        <p className="surface-card__eyebrow">Platform Info</p>
+      <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-white">
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-white/60 mb-3">Platform Info</p>
         {[
           { label: 'API Version', value: 'v2.1.0' },
           { label: 'Environment', value: 'Production' },
           { label: 'Region', value: 'us-east-1' },
           { label: 'Uptime', value: '99.97%' },
         ].map(({ label, value }) => (
-          <div key={label} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid var(--color-border)' }}>
-            <span style={{ fontSize: '0.875rem', color: 'var(--color-muted)' }}>{label}</span>
-            <span style={{ fontSize: '0.875rem', fontWeight: 600 }}>{value}</span>
+          <div key={label} className="flex justify-between py-2.5 border-b border-white/10 last:border-b-0">
+            <span className="text-sm text-[#94A3B8]">{label}</span>
+            <span className="text-sm font-semibold text-white">{value}</span>
           </div>
         ))}
       </div>
@@ -67,39 +69,40 @@ function SecurityTab() {
   ]
 
   return (
-    <div style={{ maxWidth: 520, display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div className="surface-card">
-        <p className="surface-card__eyebrow">Personal Security</p>
-        <h4 style={{ margin: '0 0 8px 0', fontSize: '1rem' }}>My Account MFA</h4>
-        <div style={{ display: 'flex', itemsCenter: 'center', justifyContent: 'space-between', padding: '12px', background: 'var(--color-surface-soft)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)' }}>
+    <div style={{ maxWidth: 540 }} className="flex flex-col gap-5">
+      <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-white">
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-white/60 mb-2">Personal Security</p>
+        <h4 className="text-base font-bold text-white mb-3">My Account MFA</h4>
+        <div className="flex items-center justify-between p-3.5 rounded-xl bg-white/5 border border-white/10">
           <div>
-            <p style={{ margin: 0, fontWeight: 700, fontSize: '0.85rem' }}>Two-Factor Authenticator</p>
-            <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--color-muted)' }}>
+            <p className="m-0 font-bold text-sm text-white">Two-Factor Authenticator</p>
+            <p className="mt-0.5 text-xs text-[#94A3B8]">
               {isMfaEnabled ? 'Status: Active (TOTP Enabled)' : 'Status: Disabled'}
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowMfaModal(true)}
-            className="btn-ui btn-ui--primary btn-ui--sm"
+            className="btn-primary px-4 py-2 text-xs font-bold rounded-xl"
           >
             {isMfaEnabled ? 'Reconfigure MFA' : 'Enable MFA'}
           </button>
         </div>
       </div>
 
-      <div>
+      <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-white">
         {items.map(({ key, label, desc }) => (
-          <div key={key} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, padding: '18px 0', borderBottom: '1px solid var(--color-border)' }}>
+          <div key={key} className="flex items-start justify-between gap-4 py-4 border-b border-white/10 last:border-b-0">
             <div>
-              <p style={{ margin: 0, fontWeight: 600, fontSize: '0.875rem' }}>{label}</p>
-              <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: 'var(--color-muted)' }}>{desc}</p>
+              <p className="m-0 font-semibold text-sm text-white">{label}</p>
+              <p className="mt-1 text-xs text-[#94A3B8]">{desc}</p>
             </div>
             <button
+              type="button"
               onClick={() => toggle(key)}
               style={{
                 width: 44, height: 24, borderRadius: 12, flexShrink: 0, border: 'none', cursor: 'pointer',
-                background: settings[key] ? 'var(--primary)' : 'var(--color-border)',
+                background: settings[key] ? '#E11D48' : 'rgba(255,255,255,0.2)',
                 position: 'relative', transition: 'background 0.2s',
               }}
             >
@@ -123,17 +126,17 @@ function SecurityTab() {
 
 function NotificationsTab() {
   return (
-    <div style={{ maxWidth: 520 }}>
-      <div className="surface-card">
-        <p className="surface-card__eyebrow">Platform Alerts</p>
-        <p style={{ color: 'var(--color-muted)', fontSize: '0.875rem' }}>
+    <div style={{ maxWidth: 540 }}>
+      <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-white">
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-white/60 mb-2">Platform Alerts</p>
+        <p className="text-sm text-[#94A3B8]">
           Configure platform-level notifications for new organization registrations, system alerts, and compliance events.
         </p>
-        <div className="form-field" style={{ marginTop: 16 }}>
-          <label>Alert Email Recipients</label>
-          <input className="form-input" type="email" placeholder="admin@opterio.io" defaultValue="Vaibhav@gmail.com" />
+        <div className="mt-4 mb-4">
+          <label className="block text-xs font-bold text-[#CBD5E1] mb-1.5">Alert Email Recipients</label>
+          <input className="w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white/40" type="email" placeholder="admin@opterio.io" defaultValue="Vaibhav@gmail.com" />
         </div>
-        <button className="btn-ui btn-ui--primary btn-ui--md" style={{ marginTop: 4 }}>Save</button>
+        <button type="button" className="btn-primary px-5 py-2.5 text-xs font-bold rounded-xl">Save</button>
       </div>
     </div>
   )
@@ -143,22 +146,25 @@ export default function SuperAdminSettings() {
   const [activeTab, setActiveTab] = useState('general')
 
   return (
-    <div>
+    <div className="text-white">
       <div style={{ marginBottom: 24 }}>
-        <h2 className="page-section-title">System Settings</h2>
-        <p className="page-section-sub">Global platform configuration, security controls, and notification policies.</p>
+        <h2 className="page-section-title" style={{ color: '#FFFFFF' }}>System Settings</h2>
+        <p className="page-section-sub" style={{ color: '#94A3B8' }}>Global platform configuration, security controls, and notification policies.</p>
       </div>
 
-      <div className="tab-bar">
+      <div className="flex items-center gap-2 mb-6">
         {TABS.map(({ key, label, icon: Icon }) => (
           <button
             key={key}
-            className={`tab-btn${activeTab === key ? ' tab-btn--active' : ''}`}
+            type="button"
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-2 ${
+              activeTab === key
+                ? 'bg-white/15 text-white border border-white/20'
+                : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10 border border-transparent'
+            }`}
             onClick={() => setActiveTab(key)}
           >
-            <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <Icon size={14} strokeWidth={2} /> {label}
-            </span>
+            <Icon size={14} strokeWidth={2} /> {label}
           </button>
         ))}
       </div>
