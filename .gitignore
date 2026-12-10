@@ -28,3 +28,5 @@ auth-frontend/dist/
 .DS_Store
 .idea/
 .vscode/
+auth.db.bak
+progress_backup.json
