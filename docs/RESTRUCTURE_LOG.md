@@ -78,17 +78,17 @@ Output (summary of top-level & key subdirs):
 | `app/` | `backend/app/` | Step c (Backend root) | done |
 | `requirements.txt` | `backend/requirements.txt` | Step c (Backend root) | done |
 | *(new)* | `backend/.env.example` | Step c (Backend root) | done |
-| `create_tables.py` | `backend/scripts/create_tables.py` | Step d (Scripts & tests) | approved |
-| `migrate_data.py` | `backend/scripts/migrate_data.py` | Step d (Scripts & tests) | approved |
-| `migrate_module_type.py` | `backend/scripts/migrate_module_type.py` | Step d (Scripts & tests) | approved |
-| `seed_simulation_module.py` | `backend/scripts/seed_simulation_module.py` | Step d (Scripts & tests) | approved |
-| `scratch/verify_drilldown.py` | `backend/scripts/verify_drilldown.py` | Step d (Scripts & tests) | approved |
-| `tests/` | `backend/tests/` | Step d (Scripts & tests) | approved |
-| `test_quiz_api_endpoint.py` | `backend/tests/test_quiz_api_endpoint.py` | Step d (Scripts & tests) | approved |
-| `test_quiz_submission.py` | `backend/tests/test_quiz_submission.py` | Step d (Scripts & tests) | approved |
-| `test_simulation_player_flow.py` | `backend/tests/test_simulation_player_flow.py` | Step d (Scripts & tests) | approved |
-| `test_wizard_creation_and_rollback.py` | `backend/tests/test_wizard_creation_and_rollback.py` | Step d (Scripts & tests) | approved |
-| `verify_continuous_player.py` | `backend/tests/verify_continuous_player.py` | Step d (Scripts & tests) | approved |
+| `create_tables.py` | `backend/scripts/create_tables.py` | Step d (Scripts & tests) | done |
+| `migrate_data.py` | `backend/scripts/migrate_data.py` | Step d (Scripts & tests) | done |
+| `migrate_module_type.py` | `backend/scripts/migrate_module_type.py` | Step d (Scripts & tests) | done |
+| `seed_simulation_module.py` | `backend/scripts/seed_simulation_module.py` | Step d (Scripts & tests) | done |
+| `scratch/verify_drilldown.py` | `backend/scripts/verify_drilldown.py` | Step d (Scripts & tests) | done |
+| `tests/` | `backend/tests/` | Step d (Scripts & tests) | done |
+| `test_quiz_api_endpoint.py` | `backend/tests/test_quiz_api_endpoint.py` | Step d (Scripts & tests) | done |
+| `test_quiz_submission.py` | `backend/tests/test_quiz_submission.py` | Step d (Scripts & tests) | done |
+| `test_simulation_player_flow.py` | `backend/tests/test_simulation_player_flow.py` | Step d (Scripts & tests) | done |
+| `test_wizard_creation_and_rollback.py` | `backend/tests/test_wizard_creation_and_rollback.py` | Step d (Scripts & tests) | done |
+| `verify_continuous_player.py` | `backend/tests/verify_continuous_player.py` | Step d (Scripts & tests) | done |
 | `auth-frontend/Opterio_Master_Frontend_Prompt_Hybrid.docx.txt` | `docs/notes/master-frontend-prompt-hybrid.txt` | Step e (Docs & notes) | approved |
 | `auth-frontend/Opterio_Master_Frontend_Prompt_v2.docx.txt` | `docs/notes/master-frontend-prompt-v2.txt` | Step e (Docs & notes) | approved |
 | *(new)* | `docs/architecture.md` | Step e (Docs & notes) | approved |
@@ -159,4 +159,13 @@ Output (summary of top-level & key subdirs):
   ```text
   cd backend && ../.venv/bin/python -c "from app.main import app; print('ok')" -> ok
   uvicorn app.main:app (stopped after check) -> GET /docs status: 200
+  ```
+
+### 2026-12-10T11:31:35+05:30 — Step d: Move Loose Scripts & Tests into `backend/scripts/` and `backend/tests/`
+- Moved 5 scripts into `backend/scripts/` and `tests/` + 5 root test/verify scripts into `backend/tests/` using `git mv`.
+- Files moved/renamed: `11` (`10` files + `tests/` directory).
+- Check: imported all 10 scripts/tests from `backend/` (`All scripts and tests imported cleanly!`) and ran `pytest tests/test_content_org_isolation.py tests/test_progress_org_isolation.py -v`:
+  ```text
+  All scripts and tests imported cleanly!
+  26 passed, 10 warnings in 2.44s
   ```
