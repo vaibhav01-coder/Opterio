@@ -70,7 +70,49 @@ Output (summary of top-level & key subdirs):
 
 ## 3. Approved Plan
 
-*(Pending Phase 1 table)*
+### REQUIRED Moves & Renames
+| Old Path | New Path | Group | Status |
+| :--- | :--- | :--- | :--- |
+| `auth-frontend/` | `frontend/` | Step b (Frontend root) | planned |
+| *(new)* | `frontend/.env.example` | Step b (Frontend root) | planned |
+| `app/` | `backend/app/` | Step c (Backend root) | planned |
+| `requirements.txt` | `backend/requirements.txt` | Step c (Backend root) | planned |
+| *(new)* | `backend/.env.example` | Step c (Backend root) | planned |
+| `create_tables.py` | `backend/scripts/create_tables.py` | Step d (Scripts & tests) | planned |
+| `migrate_data.py` | `backend/scripts/migrate_data.py` | Step d (Scripts & tests) | planned |
+| `migrate_module_type.py` | `backend/scripts/migrate_module_type.py` | Step d (Scripts & tests) | planned |
+| `seed_simulation_module.py` | `backend/scripts/seed_simulation_module.py` | Step d (Scripts & tests) | planned |
+| `scratch/verify_drilldown.py` | `backend/scripts/verify_drilldown.py` | Step d (Scripts & tests) | planned |
+| `tests/` | `backend/tests/` | Step d (Scripts & tests) | planned |
+| `test_quiz_api_endpoint.py` | `backend/tests/test_quiz_api_endpoint.py` | Step d (Scripts & tests) | planned |
+| `test_quiz_submission.py` | `backend/tests/test_quiz_submission.py` | Step d (Scripts & tests) | planned |
+| `test_simulation_player_flow.py` | `backend/tests/test_simulation_player_flow.py` | Step d (Scripts & tests) | planned |
+| `test_wizard_creation_and_rollback.py` | `backend/tests/test_wizard_creation_and_rollback.py` | Step d (Scripts & tests) | planned |
+| `verify_continuous_player.py` | `backend/tests/verify_continuous_player.py` | Step d (Scripts & tests) | planned |
+| `auth-frontend/Opterio_Master_Frontend_Prompt_Hybrid.docx.txt` | `docs/notes/master-frontend-prompt-hybrid.txt` | Step e (Docs & notes) | planned |
+| `auth-frontend/Opterio_Master_Frontend_Prompt_v2.docx.txt` | `docs/notes/master-frontend-prompt-v2.txt` | Step e (Docs & notes) | planned |
+| *(new)* | `docs/architecture.md` | Step e (Docs & notes) | planned |
+| `frontend/src/theme.css` | `frontend/src/styles/theme.css` | Step f (Frontend styles) | planned |
+| `frontend/src/index.css` | `frontend/src/styles/index.css` | Step f (Frontend styles) | planned |
+| `frontend/src/components.css` | `frontend/src/styles/components.css` | Step f (Frontend styles) | planned |
+| `frontend/src/App.css` | `frontend/src/styles/App.css` | Step f (Frontend styles) | planned |
+| `frontend/src/pages/AdminLogin.jsx` | `frontend/src/pages/auth/AdminLogin.jsx` | Step g (Frontend pages) | planned |
+| `frontend/src/pages/EmployeeLogin.jsx` | `frontend/src/pages/auth/EmployeeLogin.jsx` | Step g (Frontend pages) | planned |
+| `frontend/src/pages/ForgotPassword.jsx` | `frontend/src/pages/auth/ForgotPassword.jsx` | Step g (Frontend pages) | planned |
+| `frontend/src/pages/ResetPassword.jsx` | `frontend/src/pages/auth/ResetPassword.jsx` | Step g (Frontend pages) | planned |
+| `frontend/src/pages/AuthCallback.jsx` | `frontend/src/pages/auth/AuthCallback.jsx` | Step g (Frontend pages) | planned |
+| `frontend/src/pages/Landing.jsx` | `frontend/src/pages/marketing/Landing.jsx` | Step g (Frontend pages) | planned |
+
+### OPTIONAL Style-Only Renames
+| Old Path | New Path | Group | Status |
+| :--- | :--- | :--- | :--- |
+| `frontend/src/pages/admin/AdminOverview.jsx` | `frontend/src/pages/admin/Overview.jsx` | Step h (Optional) | planned |
+| `frontend/src/pages/admin/AdminCourses.jsx` | `frontend/src/pages/admin/Courses.jsx` | Step h (Optional) | planned |
+| `frontend/src/pages/admin/AdminSimulations.jsx` | `frontend/src/pages/admin/Simulations.jsx` | Step h (Optional) | planned |
+| `frontend/src/pages/admin/AdminSettings.jsx` | `frontend/src/pages/admin/Settings.jsx` | Step h (Optional) | planned |
+| `frontend/src/pages/employee/EmployeeOverview.jsx` | `frontend/src/pages/employee/Overview.jsx` | Step h (Optional) | planned |
+| `frontend/src/pages/super-admin/SuperAdminOverview.jsx` | `frontend/src/pages/super-admin/Overview.jsx` | Step h (Optional) | planned |
+| `frontend/src/pages/super-admin/SuperAdminSettings.jsx` | `frontend/src/pages/super-admin/Settings.jsx` | Step h (Optional) | planned |
 
 ---
 
@@ -80,4 +122,9 @@ Output (summary of top-level & key subdirs):
 - Verified `git rev-parse --show-toplevel` (`/home/homelander/Downloads/auth_system zip/auth_system`) and clean `git status` on `main` (`34338360e44f9592531e3bef455f61d7b095728b`).
 - Created branch `chore/restructure`.
 - Checked tracked sensitive/build files, secret history (`no`), starting tree, and `.env` / Alembic setup.
+- Files moved/renamed: `0`.
+
+### 2026-12-10T11:20:23+05:30 — Phase 1: Restructure Plan Written
+- Added REQUIRED and OPTIONAL move/rename tables to `docs/RESTRUCTURE_LOG.md` with status `planned`.
+- Waiting for user approval before executing Phase 2.
 - Files moved/renamed: `0`.
