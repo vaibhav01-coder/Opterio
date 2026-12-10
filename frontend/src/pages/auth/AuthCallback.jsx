@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams, useNavigate, Link } from 'react-router-dom'
 import { Shield, AlertTriangle, RefreshCw, ArrowLeft } from 'lucide-react'
-import apiClient from '../api/client'
-import { useAuthStore } from '../store/authStore'
-import { getDashboardForRole } from '../components/ProtectedRoute'
+import apiClient from '../../api/client'
+import { useAuthStore } from '../../store/authStore'
+import { getDashboardForRole } from '../../components/ProtectedRoute'
 
 export default function AuthCallback() {
   const [searchParams] = useSearchParams()

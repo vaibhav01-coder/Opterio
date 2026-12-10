@@ -3,20 +3,20 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useNavigate, Link } from 'react-router-dom'
-import { useAuthStore } from '../store/authStore'
-import { parseApiError } from '../utils/parseApiError'
-import { getDashboardForRole } from '../components/ProtectedRoute'
-import { Shield, Lock, Mail, AlertCircle, Key, ArrowLeft, Eye, EyeOff } from 'lucide-react'
-import apiClient from '../api/client'
+import { useAuthStore } from '../../store/authStore'
+import { parseApiError } from '../../utils/parseApiError'
+import { getDashboardForRole } from '../../components/ProtectedRoute'
+import { User, Lock, Mail, AlertCircle, Key, Shield, ArrowLeft, Eye, EyeOff } from 'lucide-react'
+import apiClient from '../../api/client'
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Email is required').email('Invalid email address'),
   password: z.string().min(1, 'Password is required'),
 })
 
-export default function AdminLogin() {
+export default function EmployeeLogin() {
   useEffect(() => {
-    useAuthStore.getState().setLastPortal('/admin/login')
+    useAuthStore.getState().setLastPortal('/app/login')
   }, [])
 
   const [bannerError, setBannerError] = useState(null)
@@ -71,12 +71,13 @@ export default function AdminLogin() {
       const user = await loginAction({
         email: data.email,
         password: data.password,
-        portal: 'admin',
+        portal: 'app',
       })
       navigate(getDashboardForRole(user.role), { replace: true })
     } catch (err) {
       const detail = err?.response?.data?.detail || ''
       if (detail.toLowerCase().includes('mfa') || detail.toLowerCase().includes('totp') || detail.toLowerCase().includes('2fa')) {
+        // MFA step-up required
         setMfaCredentials({ email: data.email, password: data.password })
         setMfaRequired(true)
       } else {
@@ -101,7 +102,7 @@ export default function AdminLogin() {
         email: mfaCredentials.email,
         password: mfaCredentials.password,
         totp_code: totpCode.trim(),
-        portal: 'admin',
+        portal: 'app',
       })
       navigate(getDashboardForRole(user.role), { replace: true })
     } catch (err) {
@@ -115,12 +116,12 @@ export default function AdminLogin() {
     <div className="min-h-screen bg-[#FBFBFB] flex items-center justify-center p-6 text-ink selection:bg-peach selection:text-ink">
       <div className="max-w-md w-full bg-white border border-black/10 rounded-2xl p-8 shadow-sm">
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 bg-ink text-peach rounded-xl flex items-center justify-center font-bold">
-            <Shield size={20} />
+          <div className="w-10 h-10 bg-coral text-ink rounded-xl flex items-center justify-center font-bold">
+            <User size={20} />
           </div>
           <div>
-            <h1 className="font-display font-bold text-xl text-ink">Admin Portal</h1>
-            <p className="text-xs text-ink/60 font-normal">Opterio Security Management</p>
+            <h1 className="font-display font-bold text-xl text-ink">Training App</h1>
+            <p className="text-xs text-ink/60 font-normal">Opterio Security Awareness</p>
           </div>
         </div>
 
@@ -141,6 +142,17 @@ export default function AdminLogin() {
             <button
               type="button"
               onClick={() => {
+                setValue('email', 'employee@acme.com', { shouldValidate: true })
+                setValue('password', 'Employee123!', { shouldValidate: true })
+                clearErrors()
+              }}
+              className="py-2 px-3 bg-white border border-black/15 text-ink font-bold text-xs rounded-lg hover:bg-black/5 transition-colors text-center"
+            >
+              👤 Employee
+            </button>
+            <button
+              type="button"
+              onClick={() => {
                 setValue('email', 'super@opterio.com', { shouldValidate: true })
                 setValue('password', 'Super123!', { shouldValidate: true })
                 clearErrors()
@@ -148,17 +160,6 @@ export default function AdminLogin() {
               className="py-2 px-3 bg-ink text-peach font-bold text-xs rounded-lg hover:bg-black/90 transition-colors text-center"
             >
               👑 Super Admin
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setValue('email', 'admin@acme.com', { shouldValidate: true })
-                setValue('password', 'Admin123!', { shouldValidate: true })
-                clearErrors()
-              }}
-              className="py-2 px-3 bg-white border border-black/15 text-ink font-bold text-xs rounded-lg hover:bg-black/5 transition-colors text-center"
-            >
-              🏢 Org Admin
             </button>
           </div>
         </div>
@@ -235,13 +236,13 @@ export default function AdminLogin() {
 
             <div>
               <label className="block text-xs font-bold text-ink mb-1.5 uppercase tracking-wider">
-                Admin Email
+                Work Email
               </label>
               <div className="relative">
                 <input
                   type="email"
                   {...register('email')}
-                  placeholder="admin@company.com"
+                  placeholder="name@company.com"
                   className="w-full pl-10 pr-4 py-2.5 bg-[#FBFBFB] border border-black/15 rounded-xl text-sm text-ink focus:outline-none focus:border-ink transition-colors font-normal"
                 />
                 <Mail size={16} className="absolute left-3.5 top-3 text-ink/40" />
@@ -297,16 +298,16 @@ export default function AdminLogin() {
               {loading ? (
                 <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
               ) : (
-                'Sign In to Admin Portal'
+                'Sign In to Training App'
               )}
             </button>
           </form>
         )}
 
         <div className="mt-6 pt-6 border-t border-black/5 text-center text-xs text-ink/60 font-normal">
-          Employee user?{' '}
-          <Link to="/app/login" className="font-bold text-ink hover:underline">
-            Go to Employee App
+          Security Administrator?{' '}
+          <Link to="/admin/login" className="font-bold text-ink hover:underline">
+            Go to Admin Portal
           </Link>
         </div>
       </div>

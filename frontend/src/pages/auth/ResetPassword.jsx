@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import { Shield, Lock, CheckCircle2, AlertCircle, Eye, EyeOff } from 'lucide-react'
-import apiClient from '../api/client'
+import apiClient from '../../api/client'
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams()

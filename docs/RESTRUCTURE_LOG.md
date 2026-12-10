@@ -96,12 +96,12 @@ Output (summary of top-level & key subdirs):
 | `frontend/src/index.css` | `frontend/src/styles/index.css` | Step f (Frontend styles) | done |
 | `frontend/src/components.css` | `frontend/src/styles/components.css` | Step f (Frontend styles) | done |
 | `frontend/src/App.css` | `frontend/src/styles/App.css` | Step f (Frontend styles) | done |
-| `frontend/src/pages/AdminLogin.jsx` | `frontend/src/pages/auth/AdminLogin.jsx` | Step g (Frontend pages) | approved |
-| `frontend/src/pages/EmployeeLogin.jsx` | `frontend/src/pages/auth/EmployeeLogin.jsx` | Step g (Frontend pages) | approved |
-| `frontend/src/pages/ForgotPassword.jsx` | `frontend/src/pages/auth/ForgotPassword.jsx` | Step g (Frontend pages) | approved |
-| `frontend/src/pages/ResetPassword.jsx` | `frontend/src/pages/auth/ResetPassword.jsx` | Step g (Frontend pages) | approved |
-| `frontend/src/pages/AuthCallback.jsx` | `frontend/src/pages/auth/AuthCallback.jsx` | Step g (Frontend pages) | approved |
-| `frontend/src/pages/Landing.jsx` | `frontend/src/pages/marketing/Landing.jsx` | Step g (Frontend pages) | approved |
+| `frontend/src/pages/AdminLogin.jsx` | `frontend/src/pages/auth/AdminLogin.jsx` | Step g (Frontend pages) | done |
+| `frontend/src/pages/EmployeeLogin.jsx` | `frontend/src/pages/auth/EmployeeLogin.jsx` | Step g (Frontend pages) | done |
+| `frontend/src/pages/ForgotPassword.jsx` | `frontend/src/pages/auth/ForgotPassword.jsx` | Step g (Frontend pages) | done |
+| `frontend/src/pages/ResetPassword.jsx` | `frontend/src/pages/auth/ResetPassword.jsx` | Step g (Frontend pages) | done |
+| `frontend/src/pages/AuthCallback.jsx` | `frontend/src/pages/auth/AuthCallback.jsx` | Step g (Frontend pages) | done |
+| `frontend/src/pages/Landing.jsx` | `frontend/src/pages/marketing/Landing.jsx` | Step g (Frontend pages) | done |
 
 ### OPTIONAL Style-Only Renames
 | Old Path | New Path | Group | Status |
@@ -190,4 +190,14 @@ Output (summary of top-level & key subdirs):
   ```text
   ✓ 3188 modules transformed.
   ✓ built in 1.94s
+  ```
+
+### 2026-12-10T11:34:43+05:30 — Step g: Move Auth & Marketing Pages into `pages/auth/` and `pages/marketing/`
+- Ran `git mv` for `AdminLogin.jsx`, `EmployeeLogin.jsx`, `ForgotPassword.jsx`, `ResetPassword.jsx`, `AuthCallback.jsx` -> `frontend/src/pages/auth/`, and `Landing.jsx` -> `frontend/src/pages/marketing/`.
+- Updated relative imports (`../` -> `../../`) inside moved files and updated `frontend/src/router/index.jsx`.
+- Files moved/renamed: `6`.
+- Check: grep for old paths returned `ZERO_HITS`; `cd frontend && npm run build`:
+  ```text
+  ✓ 3188 modules transformed.
+  ✓ built in 1.87s
   ```

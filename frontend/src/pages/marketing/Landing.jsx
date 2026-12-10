@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
-import HeroStats from '../components/marketing/HeroStats'
-import LandingSections from '../components/marketing/LandingSections'
-import SentinelChat from '../components/SentinelChat'
+import HeroStats from '../../components/marketing/HeroStats'
+import LandingSections from '../../components/marketing/LandingSections'
+import SentinelChat from '../../components/SentinelChat'
 
 export default function Landing() {
   useEffect(() => {
