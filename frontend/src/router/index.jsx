@@ -36,7 +36,7 @@ import {
 // ── Lazy-Loaded Role Subtrees (Code-Splitting) ─────────────────────
 
 // 1. Employee Dashboard Components
-const EmployeeOverview = lazy(() => import('../pages/employee/EmployeeOverview'))
+const EmployeeOverview = lazy(() => import('../pages/employee/Overview'))
 const Courses = lazy(() => import('../pages/employee/Courses'))
 const CourseDetail = lazy(() => import('../pages/employee/CourseDetail'))
 const Score = lazy(() => import('../pages/employee/Score'))
@@ -45,19 +45,19 @@ const EmployeeSettings = lazy(() => import('../pages/employee/Settings'))
 const Assistant = lazy(() => import('../pages/employee/Assistant'))
 
 // 2. Admin Dashboard Components
-const AdminOverview = lazy(() => import('../pages/admin/AdminOverview'))
+const AdminOverview = lazy(() => import('../pages/admin/Overview'))
 const Employees = lazy(() => import('../pages/admin/Employees'))
-const AdminCourses = lazy(() => import('../pages/admin/AdminCourses'))
-const AdminSimulations = lazy(() => import('../pages/admin/AdminSimulations'))
+const AdminCourses = lazy(() => import('../pages/admin/Courses'))
+const AdminSimulations = lazy(() => import('../pages/admin/Simulations'))
 const Reports = lazy(() => import('../pages/admin/Reports'))
-const AdminSettings = lazy(() => import('../pages/admin/AdminSettings'))
+const AdminSettings = lazy(() => import('../pages/admin/Settings'))
 
 // 3. Super Admin Dashboard Components
-const SuperAdminOverview = lazy(() => import('../pages/super-admin/SuperAdminOverview'))
+const SuperAdminOverview = lazy(() => import('../pages/super-admin/Overview'))
 const Organizations = lazy(() => import('../pages/super-admin/Organizations'))
 const OrganizationDetail = lazy(() => import('../pages/super-admin/OrganizationDetail'))
 const PlatformUsers = lazy(() => import('../pages/super-admin/PlatformUsers'))
-const SuperAdminSettings = lazy(() => import('../pages/super-admin/SuperAdminSettings'))
+const SuperAdminSettings = lazy(() => import('../pages/super-admin/Settings'))
 
 // Shared Loading Shell Fallback for Suspense
 function LoadingFallback({ label = 'Loading section...' }) {

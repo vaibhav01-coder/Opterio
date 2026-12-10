@@ -6,8 +6,8 @@ import LoadingSpinner from '../../components/LoadingSpinner'
 import ErrorMessage from '../../components/ErrorMessage'
 
 import Employees from '../admin/Employees'
-import AdminCourses from '../admin/AdminCourses'
-import AdminSimulations from '../admin/AdminSimulations'
+import AdminCourses from '../admin/Courses'
+import AdminSimulations from '../admin/Simulations'
 import Reports from '../admin/Reports'
 
 export default function OrganizationDetail() {

@@ -106,13 +106,13 @@ Output (summary of top-level & key subdirs):
 ### OPTIONAL Style-Only Renames
 | Old Path | New Path | Group | Status |
 | :--- | :--- | :--- | :--- |
-| `frontend/src/pages/admin/AdminOverview.jsx` | `frontend/src/pages/admin/Overview.jsx` | Step h (Optional) | approved |
-| `frontend/src/pages/admin/AdminCourses.jsx` | `frontend/src/pages/admin/Courses.jsx` | Step h (Optional) | approved |
-| `frontend/src/pages/admin/AdminSimulations.jsx` | `frontend/src/pages/admin/Simulations.jsx` | Step h (Optional) | approved |
-| `frontend/src/pages/admin/AdminSettings.jsx` | `frontend/src/pages/admin/Settings.jsx` | Step h (Optional) | approved |
-| `frontend/src/pages/employee/EmployeeOverview.jsx` | `frontend/src/pages/employee/Overview.jsx` | Step h (Optional) | approved |
-| `frontend/src/pages/super-admin/SuperAdminOverview.jsx` | `frontend/src/pages/super-admin/Overview.jsx` | Step h (Optional) | approved |
-| `frontend/src/pages/super-admin/SuperAdminSettings.jsx` | `frontend/src/pages/super-admin/Settings.jsx` | Step h (Optional) | approved |
+| `frontend/src/pages/admin/AdminOverview.jsx` | `frontend/src/pages/admin/Overview.jsx` | Step h | done |
+| `frontend/src/pages/admin/AdminCourses.jsx` | `frontend/src/pages/admin/Courses.jsx` | Step h | done |
+| `frontend/src/pages/admin/AdminSimulations.jsx` | `frontend/src/pages/admin/Simulations.jsx` | Step h | done |
+| `frontend/src/pages/admin/AdminSettings.jsx` | `frontend/src/pages/admin/Settings.jsx` | Step h | done |
+| `frontend/src/pages/employee/EmployeeOverview.jsx` | `frontend/src/pages/employee/Overview.jsx` | Step h | done |
+| `frontend/src/pages/super-admin/SuperAdminOverview.jsx` | `frontend/src/pages/super-admin/Overview.jsx` | Step h | done |
+| `frontend/src/pages/super-admin/SuperAdminSettings.jsx` | `frontend/src/pages/super-admin/Settings.jsx` | Step h | done |
 
 ---
 
@@ -200,4 +200,15 @@ Output (summary of top-level & key subdirs):
   ```text
   ✓ 3188 modules transformed.
   ✓ built in 1.87s
+  ```
+
+### 2026-12-10T11:35:45+05:30 — Step h: Optional Role-Prefix Page Renames
+- Ran `git mv` on all 7 role-prefixed page files (`AdminOverview.jsx -> Overview.jsx`, `AdminCourses.jsx -> Courses.jsx`, `AdminSimulations.jsx -> Simulations.jsx`, `AdminSettings.jsx -> Settings.jsx`, `EmployeeOverview.jsx -> Overview.jsx`, `SuperAdminOverview.jsx -> Overview.jsx`, `SuperAdminSettings.jsx -> Settings.jsx`).
+- Updated imports in `frontend/src/router/index.jsx` and `frontend/src/pages/super-admin/OrganizationDetail.jsx`.
+- Left internal component function names unchanged (`AdminOverview`, `AdminCourses`, `AdminSimulations`, `AdminSettings`, `EmployeeOverview`, `SuperAdminOverview`, `SuperAdminSettings`) per instructions.
+- Files moved/renamed: `7`.
+- Check: grep for old paths returned `ZERO_HITS`; `cd frontend && npm run build`:
+  ```text
+  ✓ 3188 modules transformed.
+  ✓ built in 1.27s
   ```
