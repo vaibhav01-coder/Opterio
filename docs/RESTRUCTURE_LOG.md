@@ -212,3 +212,8 @@ Output (summary of top-level & key subdirs):
   ✓ 3188 modules transformed.
   ✓ built in 1.27s
   ```
+
+### 2026-12-10T11:36:15+05:30 — Step i: Write Root `README.md`
+- Rewrote root `README.md` with monorepo folder map, backend/frontend run instructions, required environment variable names, and the three user roles (`member`, `org_admin`, `super_admin`).
+- Files moved/renamed: `0` (`README.md` updated).
+- Check: `git diff --stat README.md` -> `README.md | 109 +++++++++++++++++++++...`
