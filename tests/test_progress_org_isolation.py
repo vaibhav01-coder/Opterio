@@ -328,3 +328,63 @@ class TestGetCourseProgressOrgIsolation:
 
         resp = client.get(f"/api/progress/course/{seed['course2'].id}")
         assert resp.status_code == 200, resp.text
+
+
+# ---------------------------------------------------------------------------
+# GET /api/progress/quiz/attempts?lesson_id={lesson_id}
+# ---------------------------------------------------------------------------
+
+
+class TestGetQuizAttemptsOrgIsolation:
+    def test_cross_org_returns_403(self, db):
+        """org1 member querying org2's lesson quiz attempts → 403."""
+        seed = _seed(db)
+        client = _make_client(db, seed["member1"])
+
+        resp = client.get(f"/api/progress/quiz/attempts?lesson_id={seed['lesson2'].id}")
+        assert resp.status_code == 403, resp.text
+
+    def test_same_org_returns_200(self, db):
+        """org1 member querying org1's lesson quiz attempts → 200."""
+        seed = _seed(db)
+        client = _make_client(db, seed["member1"])
+
+        resp = client.get(f"/api/progress/quiz/attempts?lesson_id={seed['lesson1'].id}")
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["success"] is True
+
+
+# ---------------------------------------------------------------------------
+# GET /api/progress/summary & GET /api/progress/admin/org-summary
+# ---------------------------------------------------------------------------
+
+
+class TestSummaryOrgIsolation:
+    def test_summary_only_returns_own_progress(self, db):
+        """GET /api/progress/summary returns only the calling user's own progress."""
+        seed = _seed(db)
+        client = _make_client(db, seed["member1"])
+        resp = client.get("/api/progress/summary")
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["success"] is True
+
+    def test_org_admin_cannot_query_other_org_summary(self, db):
+        """org_admin passing ?org_id=other_org still only gets their own org's data."""
+        seed = _seed(db)
+        admin1 = User(
+            email="admin1@org1.test",
+            hashed_password="x",
+            role="org_admin",
+            org_id=seed["org1"].id,
+            is_active=True,
+        )
+        db.add(admin1)
+        db.flush()
+        client = _make_client(db, admin1)
+
+        resp = client.get(f"/api/progress/admin/org-summary?org_id={seed['org2'].id}")
+        assert resp.status_code == 200, resp.text
+        data = resp.json()["data"]
+        assert data["org_id"] == seed["org1"].id
+        emails = {e["email"] for e in data["employees"]}
+        assert "member2@org2.test" not in emails

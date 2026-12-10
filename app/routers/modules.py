@@ -3,7 +3,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.models import Lesson, Module, User, UserLessonProgress
+from app.models import Course, Lesson, Module, User, UserLessonProgress
 from app.routers import get_current_user, get_db, require_org_admin
 from app.schemas.modules import (
     LessonSummary,
@@ -37,6 +37,27 @@ def _get_module_or_404(module_id: int, db: Session) -> Module:
             detail="Module not found",
         )
     return module
+
+
+def _get_course_or_404(course_id: int, db: Session) -> Course:
+    course = db.query(Course).filter(Course.id == course_id).first()
+    if course is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Course not found",
+        )
+    return course
+
+
+def _assert_course_org_access(course: Course, current_user: User) -> None:
+    """Deny access when a non-super-admin targets a course outside their org."""
+    if current_user.role == "super_admin":
+        return
+    if course.org_id != current_user.org_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied",
+        )
 
 
 def _assert_org_access(module: Module, current_user: User) -> None:
@@ -145,15 +166,19 @@ def create_module(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_org_admin),
 ):
-    """Create a new module scoped to the current user's org.
+    """Create a new module scoped to the target course's org.
 
     Requires org_admin or super_admin.
     """
-    # super_admin can target any org via the request body;
-    # org_admin is always pinned to their own org regardless of input.
-    org_id = (
-        module_in.org_id if current_user.role == "super_admin" else current_user.org_id
-    )
+    if module_in.course_id is not None:
+        course = _get_course_or_404(module_in.course_id, db)
+        _assert_course_org_access(course, current_user)
+        org_id = course.org_id
+    else:
+        org_id = (
+            module_in.org_id if current_user.role == "super_admin" else current_user.org_id
+        )
+
     module = Module(
         org_id=org_id,
         course_id=module_in.course_id,
@@ -195,7 +220,10 @@ def update_module(
     if module_in.description is not None:
         module.description = module_in.description
     if module_in.course_id is not None:
-        module.course_id = module_in.course_id
+        target_course = _get_course_or_404(module_in.course_id, db)
+        _assert_course_org_access(target_course, current_user)
+        module.course_id = target_course.id
+        module.org_id = target_course.org_id
     if module_in.difficulty is not None:
         module.difficulty = module_in.difficulty
     if module_in.module_type is not None:
@@ -233,4 +261,6 @@ def delete_module(
     db.delete(module)
     db.commit()
     return _ok(None, f"Module '{module.title}' deleted successfully")
+
+
 

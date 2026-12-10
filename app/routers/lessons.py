@@ -3,7 +3,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.models import ContentBlock, Lesson, Module, User
+from app.models import ContentBlock, Course, Lesson, Module, User
 from app.routers import get_current_user, get_db, require_org_admin
 from app.schemas.lessons import (
     ContentBlockCreate,
@@ -50,14 +50,23 @@ def _get_module_or_404(module_id: int, db: Session) -> Module:
     return module
 
 
-def _assert_org_access(module: Module, current_user: User) -> None:
+def _assert_org_access(module: Module, current_user: User, db: Session | None = None) -> None:
     """Deny access when a non-super-admin tries to access another org's content.
 
-    Isolation is traced through: Lesson → Module → org_id.
+    Isolation is traced through: Lesson → Module → Course → org_id.
     """
     if current_user.role == "super_admin":
         return
-    if module.org_id != current_user.org_id:
+    if module.course_id is not None and db is not None:
+        course = db.query(Course).filter(Course.id == module.course_id).first()
+        if course is None or (
+            course.org_id is not None and course.org_id != current_user.org_id
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access denied",
+            )
+    elif module.org_id != current_user.org_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Access denied",
@@ -82,7 +91,7 @@ def get_lesson(
     """
     lesson = _get_lesson_or_404(lesson_id, db)
     module = _get_module_or_404(lesson.module_id, db)
-    _assert_org_access(module, current_user)
+    _assert_org_access(module, current_user, db)
 
     if current_user.role not in ("org_admin", "super_admin"):
         if not module.is_active or not lesson.is_published:
@@ -110,7 +119,7 @@ def create_lesson(
     Requires org_admin or super_admin.
     """
     module = _get_module_or_404(lesson_in.module_id, db)
-    _assert_org_access(module, current_user)
+    _assert_org_access(module, current_user, db)
 
     lesson = Lesson(
         module_id=lesson_in.module_id,
@@ -143,7 +152,7 @@ def update_lesson(
     """
     lesson = _get_lesson_or_404(lesson_id, db)
     module = _get_module_or_404(lesson.module_id, db)
-    _assert_org_access(module, current_user)
+    _assert_org_access(module, current_user, db)
 
     if lesson_in.title is not None:
         lesson.title = lesson_in.title
@@ -177,7 +186,7 @@ def add_content_block(
     """
     lesson = _get_lesson_or_404(lesson_id, db)
     module = _get_module_or_404(lesson.module_id, db)
-    _assert_org_access(module, current_user)
+    _assert_org_access(module, current_user, db)
 
     block = ContentBlock(
         lesson_id=lesson_id,
@@ -211,7 +220,7 @@ def delete_lesson(
     """
     lesson = _get_lesson_or_404(lesson_id, db)
     module = _get_module_or_404(lesson.module_id, db)
-    _assert_org_access(module, current_user)
+    _assert_org_access(module, current_user, db)
 
     db.delete(lesson)
     db.commit()
@@ -241,7 +250,7 @@ def delete_content_block(
         )
     lesson = _get_lesson_or_404(block.lesson_id, db)
     module = _get_module_or_404(lesson.module_id, db)
-    _assert_org_access(module, current_user)
+    _assert_org_access(module, current_user, db)
 
     db.delete(block)
     db.commit()

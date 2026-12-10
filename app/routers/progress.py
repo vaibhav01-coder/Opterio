@@ -44,40 +44,54 @@ def _utcnow() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
-def _assert_lesson_org_access(
-    lesson: Lesson, current_user: User, db: Session
+def _assert_module_course_org_access(
+    module_id: int | None, current_user: User, db: Session
 ) -> None:
-    """Verify lesson → module.org_id == current_user.org_id.
+    """Resolve module → course and verify course.org_id == current_user.org_id.
 
     super_admin bypasses all org checks.
-    Raises HTTP 403 on org mismatch.
+    Raises HTTP 403 on org mismatch or missing ownership chain.
     """
     if current_user.role == "super_admin":
         return
-    module = db.query(Module).filter(Module.id == lesson.module_id).first()
-    if module is None or module.org_id != current_user.org_id:
+    module = (
+        db.query(Module).filter(Module.id == module_id).first()
+        if module_id is not None
+        else None
+    )
+    if module is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Access denied",
         )
+    if module.course_id is not None:
+        course = db.query(Course).filter(Course.id == module.course_id).first()
+        if course is None or (
+            course.org_id is not None and course.org_id != current_user.org_id
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access denied",
+            )
+    elif module.org_id != current_user.org_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied",
+        )
+
+
+def _assert_lesson_org_access(
+    lesson: Lesson, current_user: User, db: Session
+) -> None:
+    """Verify lesson → module → course.org_id == current_user.org_id."""
+    _assert_module_course_org_access(lesson.module_id, current_user, db)
 
 
 def _assert_question_org_access(
     question: "QuizQuestion", current_user: User, db: Session
 ) -> None:
-    """Verify question → module.org_id == current_user.org_id.
-
-    super_admin bypasses all org checks.
-    Raises HTTP 403 on org mismatch.
-    """
-    if current_user.role == "super_admin":
-        return
-    module = db.query(Module).filter(Module.id == question.module_id).first()
-    if module is None or module.org_id != current_user.org_id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Access denied",
-        )
+    """Verify question → module → course.org_id == current_user.org_id."""
+    _assert_module_course_org_access(question.module_id, current_user, db)
 
 
 def _recalc_module_progress(
@@ -326,6 +340,14 @@ def get_quiz_attempts(
     Returns an empty results list (with score 0/0) when no attempts exist.
     """
     from app.models.training import QuizAnswer as QA
+
+    lesson = db.query(Lesson).filter(Lesson.id == lesson_id).first()
+    if lesson is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Lesson not found",
+        )
+    _assert_lesson_org_access(lesson, current_user, db)
 
     # Fetch the lesson's questions
     questions = (
