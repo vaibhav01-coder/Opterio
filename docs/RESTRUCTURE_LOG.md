@@ -73,46 +73,46 @@ Output (summary of top-level & key subdirs):
 ### REQUIRED Moves & Renames
 | Old Path | New Path | Group | Status |
 | :--- | :--- | :--- | :--- |
-| `auth-frontend/` | `frontend/` | Step b (Frontend root) | planned |
-| *(new)* | `frontend/.env.example` | Step b (Frontend root) | planned |
-| `app/` | `backend/app/` | Step c (Backend root) | planned |
-| `requirements.txt` | `backend/requirements.txt` | Step c (Backend root) | planned |
-| *(new)* | `backend/.env.example` | Step c (Backend root) | planned |
-| `create_tables.py` | `backend/scripts/create_tables.py` | Step d (Scripts & tests) | planned |
-| `migrate_data.py` | `backend/scripts/migrate_data.py` | Step d (Scripts & tests) | planned |
-| `migrate_module_type.py` | `backend/scripts/migrate_module_type.py` | Step d (Scripts & tests) | planned |
-| `seed_simulation_module.py` | `backend/scripts/seed_simulation_module.py` | Step d (Scripts & tests) | planned |
-| `scratch/verify_drilldown.py` | `backend/scripts/verify_drilldown.py` | Step d (Scripts & tests) | planned |
-| `tests/` | `backend/tests/` | Step d (Scripts & tests) | planned |
-| `test_quiz_api_endpoint.py` | `backend/tests/test_quiz_api_endpoint.py` | Step d (Scripts & tests) | planned |
-| `test_quiz_submission.py` | `backend/tests/test_quiz_submission.py` | Step d (Scripts & tests) | planned |
-| `test_simulation_player_flow.py` | `backend/tests/test_simulation_player_flow.py` | Step d (Scripts & tests) | planned |
-| `test_wizard_creation_and_rollback.py` | `backend/tests/test_wizard_creation_and_rollback.py` | Step d (Scripts & tests) | planned |
-| `verify_continuous_player.py` | `backend/tests/verify_continuous_player.py` | Step d (Scripts & tests) | planned |
-| `auth-frontend/Opterio_Master_Frontend_Prompt_Hybrid.docx.txt` | `docs/notes/master-frontend-prompt-hybrid.txt` | Step e (Docs & notes) | planned |
-| `auth-frontend/Opterio_Master_Frontend_Prompt_v2.docx.txt` | `docs/notes/master-frontend-prompt-v2.txt` | Step e (Docs & notes) | planned |
-| *(new)* | `docs/architecture.md` | Step e (Docs & notes) | planned |
-| `frontend/src/theme.css` | `frontend/src/styles/theme.css` | Step f (Frontend styles) | planned |
-| `frontend/src/index.css` | `frontend/src/styles/index.css` | Step f (Frontend styles) | planned |
-| `frontend/src/components.css` | `frontend/src/styles/components.css` | Step f (Frontend styles) | planned |
-| `frontend/src/App.css` | `frontend/src/styles/App.css` | Step f (Frontend styles) | planned |
-| `frontend/src/pages/AdminLogin.jsx` | `frontend/src/pages/auth/AdminLogin.jsx` | Step g (Frontend pages) | planned |
-| `frontend/src/pages/EmployeeLogin.jsx` | `frontend/src/pages/auth/EmployeeLogin.jsx` | Step g (Frontend pages) | planned |
-| `frontend/src/pages/ForgotPassword.jsx` | `frontend/src/pages/auth/ForgotPassword.jsx` | Step g (Frontend pages) | planned |
-| `frontend/src/pages/ResetPassword.jsx` | `frontend/src/pages/auth/ResetPassword.jsx` | Step g (Frontend pages) | planned |
-| `frontend/src/pages/AuthCallback.jsx` | `frontend/src/pages/auth/AuthCallback.jsx` | Step g (Frontend pages) | planned |
-| `frontend/src/pages/Landing.jsx` | `frontend/src/pages/marketing/Landing.jsx` | Step g (Frontend pages) | planned |
+| `auth-frontend/` | `frontend/` | Step b (Frontend root) | approved |
+| *(new)* | `frontend/.env.example` | Step b (Frontend root) | approved |
+| `app/` | `backend/app/` | Step c (Backend root) | approved |
+| `requirements.txt` | `backend/requirements.txt` | Step c (Backend root) | approved |
+| *(new)* | `backend/.env.example` | Step c (Backend root) | approved |
+| `create_tables.py` | `backend/scripts/create_tables.py` | Step d (Scripts & tests) | approved |
+| `migrate_data.py` | `backend/scripts/migrate_data.py` | Step d (Scripts & tests) | approved |
+| `migrate_module_type.py` | `backend/scripts/migrate_module_type.py` | Step d (Scripts & tests) | approved |
+| `seed_simulation_module.py` | `backend/scripts/seed_simulation_module.py` | Step d (Scripts & tests) | approved |
+| `scratch/verify_drilldown.py` | `backend/scripts/verify_drilldown.py` | Step d (Scripts & tests) | approved |
+| `tests/` | `backend/tests/` | Step d (Scripts & tests) | approved |
+| `test_quiz_api_endpoint.py` | `backend/tests/test_quiz_api_endpoint.py` | Step d (Scripts & tests) | approved |
+| `test_quiz_submission.py` | `backend/tests/test_quiz_submission.py` | Step d (Scripts & tests) | approved |
+| `test_simulation_player_flow.py` | `backend/tests/test_simulation_player_flow.py` | Step d (Scripts & tests) | approved |
+| `test_wizard_creation_and_rollback.py` | `backend/tests/test_wizard_creation_and_rollback.py` | Step d (Scripts & tests) | approved |
+| `verify_continuous_player.py` | `backend/tests/verify_continuous_player.py` | Step d (Scripts & tests) | approved |
+| `auth-frontend/Opterio_Master_Frontend_Prompt_Hybrid.docx.txt` | `docs/notes/master-frontend-prompt-hybrid.txt` | Step e (Docs & notes) | approved |
+| `auth-frontend/Opterio_Master_Frontend_Prompt_v2.docx.txt` | `docs/notes/master-frontend-prompt-v2.txt` | Step e (Docs & notes) | approved |
+| *(new)* | `docs/architecture.md` | Step e (Docs & notes) | approved |
+| `frontend/src/theme.css` | `frontend/src/styles/theme.css` | Step f (Frontend styles) | approved |
+| `frontend/src/index.css` | `frontend/src/styles/index.css` | Step f (Frontend styles) | approved |
+| `frontend/src/components.css` | `frontend/src/styles/components.css` | Step f (Frontend styles) | approved |
+| `frontend/src/App.css` | `frontend/src/styles/App.css` | Step f (Frontend styles) | approved |
+| `frontend/src/pages/AdminLogin.jsx` | `frontend/src/pages/auth/AdminLogin.jsx` | Step g (Frontend pages) | approved |
+| `frontend/src/pages/EmployeeLogin.jsx` | `frontend/src/pages/auth/EmployeeLogin.jsx` | Step g (Frontend pages) | approved |
+| `frontend/src/pages/ForgotPassword.jsx` | `frontend/src/pages/auth/ForgotPassword.jsx` | Step g (Frontend pages) | approved |
+| `frontend/src/pages/ResetPassword.jsx` | `frontend/src/pages/auth/ResetPassword.jsx` | Step g (Frontend pages) | approved |
+| `frontend/src/pages/AuthCallback.jsx` | `frontend/src/pages/auth/AuthCallback.jsx` | Step g (Frontend pages) | approved |
+| `frontend/src/pages/Landing.jsx` | `frontend/src/pages/marketing/Landing.jsx` | Step g (Frontend pages) | approved |
 
 ### OPTIONAL Style-Only Renames
 | Old Path | New Path | Group | Status |
 | :--- | :--- | :--- | :--- |
-| `frontend/src/pages/admin/AdminOverview.jsx` | `frontend/src/pages/admin/Overview.jsx` | Step h (Optional) | planned |
-| `frontend/src/pages/admin/AdminCourses.jsx` | `frontend/src/pages/admin/Courses.jsx` | Step h (Optional) | planned |
-| `frontend/src/pages/admin/AdminSimulations.jsx` | `frontend/src/pages/admin/Simulations.jsx` | Step h (Optional) | planned |
-| `frontend/src/pages/admin/AdminSettings.jsx` | `frontend/src/pages/admin/Settings.jsx` | Step h (Optional) | planned |
-| `frontend/src/pages/employee/EmployeeOverview.jsx` | `frontend/src/pages/employee/Overview.jsx` | Step h (Optional) | planned |
-| `frontend/src/pages/super-admin/SuperAdminOverview.jsx` | `frontend/src/pages/super-admin/Overview.jsx` | Step h (Optional) | planned |
-| `frontend/src/pages/super-admin/SuperAdminSettings.jsx` | `frontend/src/pages/super-admin/Settings.jsx` | Step h (Optional) | planned |
+| `frontend/src/pages/admin/AdminOverview.jsx` | `frontend/src/pages/admin/Overview.jsx` | Step h (Optional) | approved |
+| `frontend/src/pages/admin/AdminCourses.jsx` | `frontend/src/pages/admin/Courses.jsx` | Step h (Optional) | approved |
+| `frontend/src/pages/admin/AdminSimulations.jsx` | `frontend/src/pages/admin/Simulations.jsx` | Step h (Optional) | approved |
+| `frontend/src/pages/admin/AdminSettings.jsx` | `frontend/src/pages/admin/Settings.jsx` | Step h (Optional) | approved |
+| `frontend/src/pages/employee/EmployeeOverview.jsx` | `frontend/src/pages/employee/Overview.jsx` | Step h (Optional) | approved |
+| `frontend/src/pages/super-admin/SuperAdminOverview.jsx` | `frontend/src/pages/super-admin/Overview.jsx` | Step h (Optional) | approved |
+| `frontend/src/pages/super-admin/SuperAdminSettings.jsx` | `frontend/src/pages/super-admin/Settings.jsx` | Step h (Optional) | approved |
 
 ---
 
@@ -128,3 +128,14 @@ Output (summary of top-level & key subdirs):
 - Added REQUIRED and OPTIONAL move/rename tables to `docs/RESTRUCTURE_LOG.md` with status `planned`.
 - Waiting for user approval before executing Phase 2.
 - Files moved/renamed: `0`.
+
+### 2026-12-10T11:24:38+05:30 — Step a: Housekeeping & `.gitignore`
+- Created safety copies of `.env`, `.env.local`, `auth.db`, and `progress_backup.json` in `~/opterio_safe`.
+- Extended `.gitignore` with `.env.*`, `!.env.example`, `*.bak`, `*.pyc`, `frontend/node_modules/`, `frontend/dist/`, `.pytest_cache/`.
+- No `git rm --cached` needed for `.env`/`.db`/`.bak` (already untracked); the two tracked prompt `.docx.txt` files are kept for Step e (`git mv` to `docs/notes/`).
+- Files moved/renamed: `0`.
+- Check: `git status --short`
+  ```text
+  M .gitignore
+  M docs/RESTRUCTURE_LOG.md
+  ```
