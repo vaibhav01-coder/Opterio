@@ -92,10 +92,10 @@ Output (summary of top-level & key subdirs):
 | `auth-frontend/Opterio_Master_Frontend_Prompt_Hybrid.docx.txt` | `docs/notes/master-frontend-prompt-hybrid.txt` | Step e (Docs & notes) | done |
 | `auth-frontend/Opterio_Master_Frontend_Prompt_v2.docx.txt` | `docs/notes/master-frontend-prompt-v2.txt` | Step e (Docs & notes) | done |
 | *(new)* | `docs/architecture.md` | Step e (Docs & notes) | done |
-| `frontend/src/theme.css` | `frontend/src/styles/theme.css` | Step f (Frontend styles) | approved |
-| `frontend/src/index.css` | `frontend/src/styles/index.css` | Step f (Frontend styles) | approved |
-| `frontend/src/components.css` | `frontend/src/styles/components.css` | Step f (Frontend styles) | approved |
-| `frontend/src/App.css` | `frontend/src/styles/App.css` | Step f (Frontend styles) | approved |
+| `frontend/src/theme.css` | `frontend/src/styles/theme.css` | Step f (Frontend styles) | done |
+| `frontend/src/index.css` | `frontend/src/styles/index.css` | Step f (Frontend styles) | done |
+| `frontend/src/components.css` | `frontend/src/styles/components.css` | Step f (Frontend styles) | done |
+| `frontend/src/App.css` | `frontend/src/styles/App.css` | Step f (Frontend styles) | done |
 | `frontend/src/pages/AdminLogin.jsx` | `frontend/src/pages/auth/AdminLogin.jsx` | Step g (Frontend pages) | approved |
 | `frontend/src/pages/EmployeeLogin.jsx` | `frontend/src/pages/auth/EmployeeLogin.jsx` | Step g (Frontend pages) | approved |
 | `frontend/src/pages/ForgotPassword.jsx` | `frontend/src/pages/auth/ForgotPassword.jsx` | Step g (Frontend pages) | approved |
@@ -180,4 +180,14 @@ Output (summary of top-level & key subdirs):
   docs/RESTRUCTURE_LOG.md
   docs/notes/master-frontend-prompt-hybrid.txt
   docs/notes/master-frontend-prompt-v2.txt
+  ```
+
+### 2026-12-10T11:33:18+05:30 — Step f: Move CSS Files into `frontend/src/styles/`
+- Ran `git mv` on `theme.css`, `index.css`, `components.css`, and `App.css` into `frontend/src/styles/`.
+- Updated `frontend/src/main.jsx` CSS imports to `./styles/*.css` and `frontend/src/styles/index.css` `@config` path to `../../tailwind.config.js`.
+- Files moved/renamed: `4`.
+- Check: `cd frontend && npm run build`
+  ```text
+  ✓ 3188 modules transformed.
+  ✓ built in 1.94s
   ```

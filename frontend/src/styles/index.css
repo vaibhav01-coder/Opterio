@@ -1,6 +1,6 @@
 /* Tailwind CSS v4 */
 @import "tailwindcss";
-@config "../tailwind.config.js";
+@config "../../tailwind.config.js";
 @import "./theme.css";
 
 @theme {
