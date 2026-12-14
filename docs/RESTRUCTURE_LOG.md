@@ -217,3 +217,81 @@ Output (summary of top-level & key subdirs):
 - Rewrote root `README.md` with monorepo folder map, backend/frontend run instructions, required environment variable names, and the three user roles (`member`, `org_admin`, `super_admin`).
 - Files moved/renamed: `0` (`README.md` updated).
 - Check: `git diff --stat README.md` -> `README.md | 109 +++++++++++++++++++++...`
+
+---
+
+## 5. Config & Command Changes (`Before -> After`)
+- **Backend start command:**
+  - Before: `uvicorn app.main:app --reload --port 8000` (from repo root)
+  - After: `cd backend && uvicorn app.main:app --reload --port 8000`
+- **Frontend dev/build commands:**
+  - Before: `cd auth-frontend && npm run dev` / `npm run build`
+  - After: `cd frontend && npm run dev` / `npm run build`
+- **`.env` loading:**
+  - Before: `load_dotenv()` (relied on CWD) in `app/core/__init__.py`, `app/database.py`, `app/services/email_service.py`
+  - After: `load_dotenv(Path(__file__).resolve()...)` anchored explicitly to `backend/.env`
+- **CSS & Tailwind config:**
+  - `frontend/src/main.jsx`: `./*.css` -> `./styles/*.css`
+  - `frontend/src/styles/index.css`: `@config "../tailwind.config.js"` -> `@config "../../tailwind.config.js"`
+- **Router & Page Imports:**
+  - `frontend/src/router/index.jsx`: updated imports for `auth/*`, `marketing/Landing`, and role-folder `Overview.jsx`/`Courses.jsx`/`Simulations.jsx`/`Settings.jsx`.
+  - `frontend/src/pages/super-admin/OrganizationDetail.jsx`: updated `../admin/AdminCourses` -> `../admin/Courses` and `../admin/AdminSimulations` -> `../admin/Simulations`.
+  - `frontend/src/pages/auth/*.jsx` and `frontend/src/pages/marketing/Landing.jsx`: updated `../` -> `../../`.
+
+---
+
+## 6. Left Alone on Purpose
+- **Internal structure of `backend/app/`** (`main.py`, `database.py`, `core/`, `models/`, `schemas/`, `routers/`, `services/`, `utils/`, `migrations/`): left untouched to avoid rewriting dozens of internal `app.*` imports with zero functional gain.
+- **Internal component identifiers** in the 7 optionally renamed page files (`AdminOverview`, `AdminCourses`, `AdminSimulations`, `AdminSettings`, `EmployeeOverview`, `SuperAdminOverview`, `SuperAdminSettings`): left unchanged per instructions (filenames and exported identifiers differ as noted).
+- **Local/untracked artifacts** (`auth.db`, `auth.db.bak`, `auth_system.db`, `progress_backup.json`, `api.*.log`, `.venv/`): untracked and ignored by `.gitignore`; kept locally without modifying or deleting.
+- **`frontend/package.json` `"name": "auth-frontend"`**: left unchanged to avoid mutating `package-lock.json` unnecessarily.
+
+---
+
+## 7. Problems Found
+- **Tailwind `@config` relative path break in Step f (Resolved):** Moving `index.css` into `frontend/src/styles/` broke `@config "../tailwind.config.js";` during `npm run build`. Resolved by updating it to `@config "../../tailwind.config.js";` in `frontend/src/styles/index.css`.
+- **`npm ci` not re-run (Not needed / offline):** `frontend/node_modules/` was already populated and `npm run build` succeeded cleanly after every frontend step.
+
+---
+
+## 8. Final State
+
+### 2026-12-10T11:38:41+05:30 — Phase 3: Verification Output
+- **Tree (`find . -maxdepth 3`):**
+  ```text
+  ./backend/{app,scripts,tests,.env,.env.example,requirements.txt}
+  ./docs/{architecture.md,notes,RESTRUCTURE_LOG.md}
+  ./frontend/{public,src,.env.example,.env.local,index.html,package.json,tailwind.config.js,vite.config.js}
+  ./README.md
+  ```
+- **Frontend build (`cd frontend && npm run build`):** `✓ 3188 modules transformed. ✓ built in 1.79s`
+- **Backend import (`cd backend && ../.venv/bin/python -c "from app.main import app; print('imports ok')"`):** `imports ok`
+- **Tracked sensitive files (`git ls-files | grep -Ei "\.env|\.db|\.bak|backup"`):**
+  ```text
+  backend/.env.example
+  frontend/.env.example
+  ```
+- **Old name grep:** `ZERO_HITS`
+- **Live login check (`POST http://127.0.0.1:8000/auth/login`):** `HTTP 200`, keys `['access_token', 'refresh_token', 'token_type']`
+- **Live frontend check (`GET http://127.0.0.1:5173/`):** `HTTP 200`, `has root div: True`
+
+---
+
+## 9. How to Undo
+- Before merging `chore/restructure` into `main`:
+  ```bash
+  git switch main
+  git branch -D chore/restructure
+  ```
+- If already merged into `main`:
+  ```bash
+  git revert <merge-commit-hash>
+  ```
+
+---
+
+## 10. Manual To-Do List
+- [ ] Push `chore/restructure` to GitHub (`git push -u origin chore/restructure`) and merge when ready.
+- [ ] Rename the outer project folder (`auth_system` -> `opterio`) if desired.
+- [ ] *(Secret rotation not required: secret-history check returned `no`, no real secrets were ever committed.)*
+- [ ] Confirm `backend/.env` exists locally before starting `uvicorn`.
