@@ -13,3 +13,5 @@ pyotp
 qrcode[pil]
 sendgrid
 apscheduler
+
+psycopg[binary]
