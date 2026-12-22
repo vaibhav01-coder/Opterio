@@ -34,10 +34,17 @@ Opterio is a multi-tenant cybersecurity awareness training, phishing simulation,
 └── README.md
 ```
 
-## Running the Backend
+## Setup
+
+### Prerequisites
+- Python 3.10+
+- Node.js 20+ & npm
+- PostgreSQL (e.g. Supabase)
+
+### 1. Backend Setup (`backend/`)
 
 1. Copy `backend/.env.example` to `backend/.env` and fill in your values.
-2. Install dependencies and start Uvicorn from `backend/`:
+2. Create a virtual environment, install dependencies, and start Uvicorn from `backend/`:
 
 ```bash
 cd backend
@@ -49,7 +56,7 @@ uvicorn app.main:app --reload --port 8000
 
 API docs will be available at `http://127.0.0.1:8000/docs`.
 
-## Running the Frontend
+### 2. Frontend Setup (`frontend/`)
 
 1. Copy `frontend/.env.example` to `frontend/.env.local` if needed.
 2. Install dependencies and start the Vite dev server from `frontend/`:
