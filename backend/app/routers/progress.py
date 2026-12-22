@@ -339,7 +339,6 @@ def get_quiz_attempts(
 
     Returns an empty results list (with score 0/0) when no attempts exist.
     """
-    from app.models.training import QuizAnswer as QA
 
     lesson = db.query(Lesson).filter(Lesson.id == lesson_id).first()
     if lesson is None:
