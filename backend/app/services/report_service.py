@@ -8,7 +8,7 @@ is never duplicated.
 """
 
 import logging
-from datetime import datetime, timezone
+from datetime import datetime
 
 from sqlalchemy.orm import Session
 
