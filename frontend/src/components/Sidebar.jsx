@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuthStore } from '../store/authStore'
 import { Shield, LogOut, Settings, ChevronUp, User } from 'lucide-react'
+import OpterioLogo from './OpterioLogo'
 
 export default function Sidebar({ items = [], role = 'member', accentColor = 'coral' }) {
   const location = useLocation()
@@ -56,9 +57,7 @@ export default function Sidebar({ items = [], role = 'member', accentColor = 'co
         <div>
           {/* Brand Header */}
           <Link to="/" className="flex items-center gap-2.5 px-2 lg:px-3 py-3 mb-6 focus-visible:outline-2 focus-visible:outline-white rounded justify-center lg:justify-start">
-            <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center text-coral shrink-0">
-              <Shield size={18} />
-            </div>
+            <OpterioLogo size={32} variant="dark" />
             <span className="font-display font-bold text-xl tracking-tight text-white hidden lg:inline">Opterio</span>
           </Link>
 

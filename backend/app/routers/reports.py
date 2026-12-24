@@ -47,12 +47,7 @@ from sqlalchemy.orm import Session
 
 from app.models import (
     Campaign,
-    Simulation,
-    SimulationEvent,
-    SimulationTarget,
     User,
-    UserProgress,
-    UserQuizAttempt,
 )
 from app.models.reports import Report, ReportMetric, ReportSection
 from app.routers import get_db, require_org_admin, require_super_admin
@@ -65,7 +60,6 @@ from app.services.report_service import (
     compute_campaign_metrics,
     compute_simulation_metrics,
     compute_training_metrics,
-    generate_company_report,
 )
 
 router = APIRouter(prefix="/api/reports", tags=["reports"])

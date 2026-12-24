@@ -18,7 +18,6 @@ Cron schedule (configured in main.py):
 """
 
 import logging
-from calendar import monthrange
 from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session

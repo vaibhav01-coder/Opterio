@@ -13,8 +13,10 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.models import Module, User
-from app.models.training import QuizAnswer, QuizQuestion
+from app.models.training import ContentBlock, Lesson, QuizAnswer, QuizQuestion
 from app.routers import get_current_user, get_db, require_org_admin
+# TODO: move to a shared org-access module when helpers are consolidated
+from app.routers.lessons import _assert_org_access as _assert_module_org_access
 from app.schemas.quiz import (
     QuizAnswerCreate,
     QuizAnswerResponse,
@@ -64,6 +66,34 @@ def _assert_org_access(question: QuizQuestion, current_user: User, db: Session) 
         )
 
 
+def _assert_lesson_org_access(lesson_id: int, current_user: User, db: Session) -> None:
+    lesson = db.query(Lesson).filter(Lesson.id == lesson_id).first()
+    if lesson is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Lesson not found",
+        )
+    module = db.query(Module).filter(Module.id == lesson.module_id).first()
+    if module is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Module not found",
+        )
+    _assert_module_org_access(module, current_user, db)
+
+
+def _assert_content_block_org_access(
+    content_block_id: int, current_user: User, db: Session
+) -> None:
+    block = db.query(ContentBlock).filter(ContentBlock.id == content_block_id).first()
+    if block is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Content block not found",
+        )
+    _assert_lesson_org_access(block.lesson_id, current_user, db)
+
+
 # ---------------------------------------------------------------------------
 # POST /api/quiz-questions/
 # ---------------------------------------------------------------------------
@@ -92,6 +122,10 @@ def create_quiz_question(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Access denied",
         )
+    if question_in.lesson_id is not None:
+        _assert_lesson_org_access(question_in.lesson_id, current_user, db)
+    if question_in.content_block_id is not None:
+        _assert_content_block_org_access(question_in.content_block_id, current_user, db)
 
     question = QuizQuestion(
         module_id=question_in.module_id,
@@ -153,6 +187,11 @@ def update_quiz_question(
     """
     question = _get_question_or_404(question_id, db)
     _assert_org_access(question, current_user, db)
+
+    if question_in.lesson_id is not None:
+        _assert_lesson_org_access(question_in.lesson_id, current_user, db)
+    if question_in.content_block_id is not None:
+        _assert_content_block_org_access(question_in.content_block_id, current_user, db)
 
     if question_in.question_text is not None:
         question.question_text = question_in.question_text

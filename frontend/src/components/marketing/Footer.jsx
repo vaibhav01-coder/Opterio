@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Shield, Globe, Share2, Send, Mail } from 'lucide-react'
+import { Globe, Share2, Send, Mail } from 'lucide-react'
+import OpterioLogo from '../OpterioLogo'
 
 const FOOTER_COLUMNS = [
   {
@@ -49,9 +50,7 @@ export default function Footer() {
           {/* Brand Column */}
           <div className="md:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 bg-coral rounded-lg flex items-center justify-center text-ink">
-                <Shield size={18} />
-              </div>
+              <OpterioLogo size={32} variant="coral" />
               <span className="font-display font-extrabold text-xl text-white tracking-tight">Opterio</span>
             </Link>
             <p className="text-xs text-white/60 leading-relaxed mb-6">

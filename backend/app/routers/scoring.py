@@ -28,12 +28,8 @@ from app.models import (
     UserQuizAttempt,
 )
 from app.models.ml import (
-    BehaviorTrend,
-    RiskLevel,
     ScoringModel,
     ScoringRun,
-    ScoringRunStatus,
-    ScoringRunType,
     UserBehaviorSnapshot,
     VulnerabilityScore,
 )

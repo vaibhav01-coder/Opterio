@@ -17,7 +17,6 @@ Safe to re-run: rows already present will cause per-row errors (caught &
 reported), but won't corrupt data already inserted.
 """
 
-import json
 import sqlite3
 import sys
 from pathlib import Path

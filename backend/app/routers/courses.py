@@ -3,7 +3,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.models import Course, Module, User
+from app.models import Course, User
 from app.models.training import UserLessonProgress
 from app.routers import get_current_user, get_db, require_org_admin
 from app.schemas.courses import (

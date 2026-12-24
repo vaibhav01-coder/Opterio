@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.models import ChatSession, User
 from app.routers import get_current_user, get_db
-from app.schemas.chat import ChatSessionCreate, ChatSessionResponse
+from app.schemas.chat import ChatSessionResponse
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 

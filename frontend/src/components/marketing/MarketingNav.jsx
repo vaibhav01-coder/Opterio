@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import MegaMenu from './MegaMenu'
+import OpterioLogo from '../OpterioLogo'
 import {
   BookOpen, Target, Mail, Cpu,
   HeartPulse, Landmark, Laptop, Building2,
@@ -44,9 +45,7 @@ export default function MarketingNav() {
           to="/"
           className="flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2 rounded"
         >
-          <div className="w-8 h-8 bg-ink rounded-lg flex items-center justify-center text-coral">
-            <Shield size={18} />
-          </div>
+          <OpterioLogo size={32} variant="dark" />
           <span className="font-display font-bold text-xl text-ink tracking-tight">Opterio</span>
         </Link>
 
